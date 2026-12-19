@@ -65,6 +65,7 @@
   <div class="lockpad" id="lockpad"><h2 class="p-heading--5" id="lockhead">Panel locked</h2><p class="lockmsg" id="lockmsg" role="status">Enter the code to unlock</p>
     <div class="lockdots" id="lockdots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="lockkeys" id="lockkeys"></div></div>
+  <button class="lockwake" id="lockwake"></button>
 </div>
 
 <script src="sim.js"></script>
@@ -726,8 +727,10 @@ function feedFrame(){
 }
 /* ---------- Lock screen ----------
    Slow camera moves around the rooms, with a keypad. The panel is locked when the page loads, and locks by itself after LOCK_AFTER minutes without a touch.
+   The keypad slides away after REST_AFTER seconds without a touch, to show the rooms, and leaves a Tap to unlock bar. A touch anywhere
+   brings it back, and does nothing else.
    The code is checked here on the panel. To change it, change LOCK_CODE (four digits). */
-const LOCK_CODE='1234',LOCK_AFTER=10;
+const LOCK_CODE='1234',LOCK_AFTER=10,REST_AFTER=10;
 let panelLocked=true,lockEntry='',lockBusy=false,lockT0=performance.now();
 const lockSim=window.RoomSim&&RoomSim($('#lockroom'));
 $('#lockkeys').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-lockkey="${n}">${n}</button>`).join('')+'<button data-lockkey="clear" aria-label="Clear">Clear</button><button data-lockkey="0">0</button><button data-lockkey="del" aria-label="Delete">'+ico('left')+'</button>';
@@ -739,16 +742,22 @@ function showLock(){$('#lockscreen').hidden=!panelLocked;$('.l-application').ine
 let lockLeaving=false;
 function unlockFade(){const ls=$('#lockscreen');lockLeaving=lockBusy=true;$('.l-application').inert=false;$('#sheet').inert=false;ls.classList.add('leaving');
   setTimeout(()=>{ls.classList.remove('leaving');lockLeaving=lockBusy=false;showLock()},matchMedia('(prefers-reduced-motion: reduce)').matches?0:600)}
-function lockPanel(){panelLocked=true;send('System.Locked',true);lockT0=performance.now();showLock()}
+function lockPanel(){panelLocked=true;send('System.Locked',true);lockT0=performance.now();showLock();wakePad()}
 function lockKey(k){if(lockBusy)return;
   if(k==='clear')lockEntry='';else if(k==='del')lockEntry=lockEntry.slice(0,-1);else if(lockEntry.length<4)lockEntry+=k;
   lockDots();if(lockEntry.length<4)return;
-  if(lockEntry===LOCK_CODE){panelLocked=false;lastTouch=Date.now();send('System.Locked',false);unlockFade();return}
+  if(lockEntry===LOCK_CODE){panelLocked=false;lastTouch=Date.now();wakePad();send('System.Locked',false);unlockFade();return}
   lockBusy=true;$('#lockmsg').textContent='Wrong code. Try again';$('#lockmsg').classList.add('bad');$('#lockpad').classList.add('shake');
   setTimeout(()=>{$('#lockpad').classList.remove('shake');lockEntry='';lockDots();lockBusy=false},600)}
-$('#lockkeys').addEventListener('click',e=>{const b=e.target.closest('[data-lockkey]');if(b)lockKey(b.dataset.lockkey)});
+$('#lockwake').innerHTML=ico('lock')+'<span>Tap to unlock</span>';$('#lockwake').addEventListener('click',()=>wakePad());
+let restTimer,padResting=false,wakingTouch=false;
+function wakePad(){clearTimeout(restTimer);padResting=false;$('#lockscreen').classList.remove('resting');if(panelLocked)restTimer=setTimeout(restPad,REST_AFTER*1000)}
+function restPad(){if(!panelLocked)return;if(lockBusy)return wakePad();padResting=true;lockEntry='';lockDots();$('#lockmsg').textContent='Enter the code to unlock';$('#lockmsg').classList.remove('bad');$('#lockscreen').classList.add('resting')}
+addEventListener('pointerdown',()=>{wakingTouch=padResting;if(panelLocked)wakePad()},true);
+addEventListener('pointermove',e=>{if(panelLocked&&e.pointerType==='mouse'&&(e.movementX||e.movementY))wakePad()},true); // a mouse brings it back by moving, so its first click counts
+$('#lockkeys').addEventListener('click',e=>{if(wakingTouch){wakingTouch=false;return}const b=e.target.closest('[data-lockkey]');if(b)lockKey(b.dataset.lockkey)});
 // While panelLocked, the keyboard types the code and nothing else
-addEventListener('keydown',e=>{if(!panelLocked)return;e.stopImmediatePropagation();
+addEventListener('keydown',e=>{if(!panelLocked)return;e.stopImmediatePropagation();wakingTouch=false;wakePad();
   if(/^[0-9]$/.test(e.key))lockKey(e.key);else if(e.key==='Backspace')lockKey('del');else if(e.key==='Escape')lockKey('clear');else return;e.preventDefault()},true);
 // Locks after LOCK_AFTER minutes with no touch, mouse or key. If the device slept through that time, the touch that wakes it only locks the panel
 let lastTouch=Date.now();
