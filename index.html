@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>3 More London panel</title>
+<meta name="claude:search" content="A touch panel interface for controlling a presentation room: LED wall layout, six PTZ cameras, stage lighting, audio faders and Google Meet. People tap and drag to set sources, aim cameras, and change levels, with a live drawing of the wall and room. Built on the Vanilla framework in its dark theme. Also known as an AV control panel, Q-SYS UCI or Crestron touch panel.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/panel.css">
+</head>
+<body class="is-dark panel-ui">
+<div class="l-application">
+  <nav class="l-navigation is-pinned" aria-label="Pages"><div class="l-navigation__drawer">
+    <div class="p-side-navigation"><ul class="p-side-navigation__list">
+        <li class="p-side-navigation__item"><a class="p-side-navigation__link" href="#display" data-page="display"><b>Display</b></a></li>
+        <li class="p-side-navigation__item"><a class="p-side-navigation__link" href="#dsm" data-page="dsm"><b>DSM</b></a></li>
+        <li class="p-side-navigation__item"><a class="p-side-navigation__link" href="#camera" data-page="camera"><b>Cameras</b></a></li>
+        <li class="p-side-navigation__item"><a class="p-side-navigation__link" href="#lighting" data-page="lighting"><b>Lighting</b></a></li>
+        <li class="p-side-navigation__item"><a class="p-side-navigation__link" href="#audio" data-page="audio"><b>Audio</b></a></li>
+        <li class="p-side-navigation__item"><a class="p-side-navigation__link" href="#meet" data-page="meet"><b>Google Meet</b></a></li>
+        <li class="p-side-navigation__item"><a class="p-side-navigation__link" href="#system" data-page="system"><b>System</b></a></li>
+    </ul></div>
+  </div></nav>
+  <div class="p-tabs"><ul class="p-tabs__list" role="tablist" aria-label="Pages">
+      <li class="p-tabs__item" role="presentation"><a class="p-tabs__link" role="tab" href="#display" data-page="display">Display</a></li>
+      <li class="p-tabs__item" role="presentation"><a class="p-tabs__link" role="tab" href="#dsm" data-page="dsm">DSM</a></li>
+      <li class="p-tabs__item" role="presentation"><a class="p-tabs__link" role="tab" href="#camera" data-page="camera">Cameras</a></li>
+      <li class="p-tabs__item" role="presentation"><a class="p-tabs__link" role="tab" href="#lighting" data-page="lighting">Lighting</a></li>
+      <li class="p-tabs__item" role="presentation"><a class="p-tabs__link" role="tab" href="#audio" data-page="audio">Audio</a></li>
+      <li class="p-tabs__item" role="presentation"><a class="p-tabs__link" role="tab" href="#meet" data-page="meet" aria-label="Google Meet">Meet</a></li>
+      <li class="p-tabs__item" role="presentation"><a class="p-tabs__link" role="tab" href="#system" data-page="system">System</a></li>
+  </ul></div>
+<main class="l-main">
+  <section id="display" aria-label="Display">
+    <div class="wall-box"><div class="wall" data-screen="Display" role="group"><div class="art" id="wallart"></div><div class="seams"></div></div></div>
+    <div class="slots" id="slots"></div>
+    <div class="lay"><div class="lhead"><h2 class="p-heading--5">Layout</h2><div class="hint"><p class="note" data-hint="Display" role="status"></p><p class="note" aria-hidden="true">Source 1: 2880 × 1620 px, 100%</p></div></div><div class="layouts" data-layouts="Display"></div></div>
+    <div id="wallbar"><div><h2 class="p-heading--5" id="h-scale">Scale</h2><div class="joined" id="scales" role="group" aria-labelledby="h-scale"></div></div><div><h2 class="p-heading--5" id="h-pos">Position</h2><div class="joined" id="places" role="group" aria-labelledby="h-pos"></div></div><div><h2 class="p-heading--5">Background</h2><button id="bgbtn" aria-haspopup="dialog"></button></div></div>
+  </section>
+  <section id="dsm" aria-label="DSM" hidden>
+    <div class="wall-box"><div class="wall wide" data-screen="DSM" role="group"></div></div>
+    <div class="dsmside"><h2 class="p-heading--5" id="h-dsmsrc">Sources</h2><div class="joined" id="dslots" role="group" aria-labelledby="h-dsmsrc"></div><div class="picks" data-picks="DSM" data-nohead></div></div>
+    <div class="lay"><div class="lhead"><h2 class="p-heading--5">Layout</h2><div class="hint"><p class="note" data-hint="DSM" role="status"></p><p class="note" aria-hidden="true">Source 1: 2880 × 1620 px, 100%</p></div></div><div class="layouts wide" data-layouts="DSM"></div></div>
+  </section>
+  <section id="camera" aria-label="Cameras" hidden>
+    <div class="feed" id="camfeed" tabindex="0" role="group" aria-label="Aim the camera" aria-describedby="aimhint"><canvas id="feed" role="img"></canvas><i id="stick" aria-hidden="true" hidden><i></i></i><p id="aimhint" role="status"></p><i id="reticle" aria-hidden="true" hidden></i><b id="camname" role="status"></b><span id="feednote">Simulation</span><ul class="hud" id="camhud" aria-label="Lens and tracking"></ul><svg class="wbfilter" aria-hidden="true"><filter id="wbf" color-interpolation-filters="sRGB"><feColorMatrix id="wbm" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter></svg></div>
+    <div id="movebar"></div>
+    <div id="camgrid"></div>
+    <div id="campick"><div id="camlist" role="group" aria-label="Choose a camera"></div><dl id="campos" aria-label="Where the camera is pointing"><div><dt>Pan</dt><dd id="pospan"></dd></div><div><dt>Tilt</dt><dd id="postilt"></dd></div><div><dt>Zoom</dt><dd id="poszoom"></dd></div></dl></div>
+    <div id="camwhere"><svg class="plan" id="camplan" viewBox="0 -6 760 768" preserveAspectRatio="xMidYMax meet" role="group" aria-label="Camera positions, facing the LED wall"></svg></div>
+  </section>
+  <section id="lighting" aria-label="Lighting" hidden>
+    <div class="lxview" id="lxview" role="img"><canvas id="lxroom"></canvas></div>
+    <div class="joined" id="lxviews" role="group" aria-label="Viewpoint"></div>
+    <div class="levels" id="levels"></div>
+  </section>
+  <section id="audio" aria-label="Audio" hidden><div class="desk" id="desk"></div></section>
+  <section id="meet" aria-label="Google Meet" hidden></section>
+  <section id="system" aria-label="System" hidden></section>
+</main>
+</div>
+<div class="p-modal" id="sheet" hidden></div>
+<div id="lockscreen" role="dialog" aria-modal="true" aria-labelledby="lockhead">
+  <canvas id="lockroom" aria-hidden="true"></canvas><canvas id="lockoffice" aria-hidden="true"></canvas>
+  <div class="lockpad" id="lockpad"><h2 class="p-heading--5" id="lockhead">Panel locked</h2><p class="lockmsg" id="lockmsg" role="status">Enter the code to unlock</p>
+    <div class="lockdots" id="lockdots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="lockkeys" id="lockkeys"></div></div>
+</div>
+
+<script src="sim.js"></script>
+<script src="room-light.js" defer></script>
+<script src="office.js" defer></script>
+<script src="office-light.js" defer></script>
+<script>
+{
+/* ------------------------------------------------------------------
+   ROOM CONFIG: the one place to change names, numbering and groupings
+------------------------------------------------------------------- */
+const SOURCES=['Google Meet','Apple TV','Podium','PPT Main','PPT Backup','Media Server','Remote caller'];
+// Wall layouts. Each slot is [centre x %, centre y %, height % at full scale]; the first is source 1, the second source 2.
+// Every slot is 16:9. 'at' gives the slots for each position; a layout with plain 'slots' has only one position.
+// 'pack' is the point the sources shrink towards, so they stay joined when the scale changes.
+const PLACES=['Left','Middle','Right'];
+const LAYOUTS=[
+  {name:'One source',at:{Left:[[25,50,100]],Middle:[[50,50,100]],Right:[[75,50,100]]}},
+  {name:'Two apart',slots:[[25,50,100],[75,50,100]]},
+  {name:'Two together',at:{Left:[[12.5,50,50],[37.5,50,50]],Middle:[[25,50,100],[75,50,100]],Right:[[62.5,50,50],[87.5,50,50]]},pack:{Left:25,Middle:50,Right:75}},
+  {name:'Main and side',at:{Left:[[33.3,50,100],[79.2,50,50]],Middle:[[50,50,100],[87.5,50,44]],Right:[[66.7,50,100],[20.8,50,50]]}},
+  {name:'None',slots:[]}];
+// The DSM (downstage monitor) that presenters look at. Slots are [centre x %, centre y %, height %]; null = not used.
+// Every source, the timer included, is 16:9 like the screen.
+const DSM_SOURCES=['PPT Main slides','PPT Main notes','PPT Backup slides','PPT Backup notes','Timer','Google Meet','Apple TV','Podium','Media Server','Remote caller'];
+const DSM_LAYOUTS=[
+  {name:'Full screen',slots:[[50,50,100]]},
+  {name:'With timer',slots:[[100/3,50,200/3],null,[250/3,50,100/3]]},
+  {name:'Side by side',slots:[[25,50,50],[75,50,50]]},
+  {name:'Main, side, timer',slots:[[100/3,50,200/3],[250/3,100/3,100/3],[250/3,200/3,100/3]]},
+  {name:'Four up',slots:[[25,25,50],[75,25,50],[25,75,50],[75,75,50]]},
+  {name:'Blank',slots:[]}];
+// w, h: size in pixels. n: how many sources it can show. shape: a 16:9 picture's width % / height % on this screen.
+const SCREENS={
+  Display:{w:7680,h:2160,n:2,shape:.5,sources:[...SOURCES,'None'],layouts:LAYOUTS,what:'LED wall'},
+  DSM:{w:1920,h:1080,n:4,shape:1,sources:DSM_SOURCES,layouts:DSM_LAYOUTS,what:'DSM screen'}};
+// Backgrounds BG1-BG11 are pictures in backgrounds/, BG12 is blank. Watchout runs the loops; the panel only previews them.
+const LOOPS={LOOP1:['BG1','BG2','BG3','BG4'],LOOP2:['BG5','BG6','BG7','BG8']};
+const BACKGROUNDS=[...Array.from({length:12},(_,i)=>'BG'+(i+1)),...Object.keys(LOOPS)];
+const BG_LABEL={BG11:'11 video',BG12:'12 blank',LOOP1:'Loop 1',LOOP2:'Loop 2'};
+// x,y: position on the plan (100 units = 1 m). face: direction at home, 0 = towards the wall.
+// high, aim: height in metres and tilt at home. Both are estimates, used only by the simulated view.
+const CAMERAS=[
+  {n:1,name:'LED wall left, facing the audience',  model:'SRG-A40',high:2.48,aim:-12,x:214,y:84, face:180},
+  {n:2,name:'LED wall right, facing the audience', model:'SRG-A40',high:2.48,aim:-12,x:546,y:84, face:180},
+  {n:3,name:'Left side wall',                      model:'FR7',high:1.55,aim:0,x:52, y:220,face:70},
+  {n:4,name:'Right side wall',                     model:'FR7',high:1.55,aim:0,x:708,y:220,face:-70},
+  {n:5,name:'Rear track, left',                    model:'FR7',high:2.02,aim:-4,x:170,y:680,face:14,track:14,range:[0,44]},
+  {n:6,name:'Rear track, right',                   model:'FR7',high:2.02,aim:-4,x:590,y:680,face:-14,track:86,range:[56,100]}];
+// Cameras with a track value ride the rear track: 0 = left end, 100 = right end, facing the wall.
+// range keeps each one in its own half, stopping a little short of the middle (50).
+const TRACK={from:88,to:672}; // ends of the 5850 track on the plan, 6.3 m from the LED wall
+const LIGHTS=[['LeftSpot','Left spot'],['CenterSpot','Center spot'],['RightSpot','Right spot'],['FrontWash','Front wash'],['SideWash','Side wash'],['HouseLights','House lights']];
+const CHANNELS=[1,2,3,4,5,6,7,8].map(n=>['Mic'+n,'Mic '+n,n<5?'Handheld':'Beltpack'])
+  .concat([['AppleTV','Apple TV',''],['GoogleMeet','Google Meet',''],['Podium','Podium','']]);
+
+/* What the System page sets. Every value is sent each time, even if the panel thinks it is already set. */
+const MICS=muted=>Object.fromEntries(CHANNELS.filter(([id])=>id.startsWith('Mic')).map(([id])=>[`Audio.${id}.Mute`,muted]));
+const LEVELS=(v,only={})=>Object.fromEntries(LIGHTS.map(([id])=>['Lighting.'+id,only[id]??v]));
+const POWER={
+  On:{'Display.Layout':'None','Display.Background':'LOOP1',...MICS(true),'Audio.AppleTV.Level':20,'Audio.AppleTV.Mute':false,...LEVELS(0,{HouseLights:100})},
+  Off:{'Display.Layout':'None','Display.Background':'BG12',...MICS(true),'Audio.GoogleMeet.Mute':true,'Audio.AppleTV.Mute':true,'Audio.Podium.Mute':true,...LEVELS(0,{HouseLights:20})}};
+const SYSTEM=[
+  {id:'on',icon:'sunrise',name:'Morning startup',does:'Loop 1 on the LED wall with no sources, microphones muted, house lights only, Apple TV sound at 20%.',run:()=>power('On')},
+  {id:'off',icon:'moon',name:'Evening shutdown',does:'LED wall black, microphones, Google Meet, Apple TV and Podium muted, house lights at 20%, other lights off.',run:()=>power('Off')},
+  {id:'restart',icon:'wall',name:'Restart Watchout',does:'The wall may go black for a moment while Watchout restarts.',run:()=>pulse('System.RestartWatchout')},
+  {id:'cameras',icon:'cam',name:'Restart all cameras',does:'All six cameras restart. Their pictures, and the camera in the Google Meet call, drop out until they’re back.',run:()=>pulse('System.RestartCameras')},
+  {id:'media',icon:'server',name:'Restart Media Server',does:'Anything the Media Server is playing stops, and it shows nothing until it’s back.',run:()=>pulse('System.RestartMediaServer')},
+  {id:'ppt',icon:'ppt',name:'Restart PPT machines',does:'PPT Main and PPT Backup both restart. Any open presentation closes and will need opening again.',run:()=>pulse('System.RestartPPT')}];
+
+/* State, keyed by control name. These are start-up values until the processor reports its own. */
+const S={'Display.Background':'BG1','Display.Source1.Input':'Google Meet','Display.Source2.Input':'Podium','Display.Layout':'Two apart','Display.Position':'Middle','Display.Scale':75,
+  'DSM.Layout':'Main, side, timer','DSM.Source1.Input':'PPT Main notes','DSM.Source2.Input':'PPT Main slides','DSM.Source3.Input':'Timer','DSM.Source4.Input':'Remote caller',
+  'Display.LayoutLocked':false,'DSM.LayoutLocked':false,'Camera.Select':5,'Camera.Speed':'Medium','Meet.MicOn':true,'Meet.SelfView':false,'Meet.Camera':5};
+[60,75,60,45,30,40].forEach((v,i)=>S['Lighting.'+LIGHTS[i][0]]=v);
+const METERED=CHANNELS.map(([id])=>id),SIMULATED=['Mic1','Mic2','Mic3','Mic4'],RF_ICON={sig:'M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3H9zM13 11h2V1h-2z',bat:'M1 2.500h12v7H1zM14 4.500h1.500v3H14z'};
+// Wireless mics: battery and signal strength in %, from the processor as Audio.MicN.Battery and Audio.MicN.Signal. These are made-up starting values.
+[85,62,40,18,95,71,9,55].forEach((v,i)=>S[`Audio.Mic${i+1}.Battery`]=v);
+[92,80,64,45,88,30,70,12].forEach((v,i)=>S[`Audio.Mic${i+1}.Signal`]=v);METERED.forEach(id=>S[`Audio.${id}.Meter`]=-60);
+CHANNELS.forEach(([id],i)=>{S['Audio.'+id+'.Level']=[72,70,65,65,74,70,60,60,50,68,62][i];S['Audio.'+id+'.Mute']=[2,3,6,7,8].includes(i)});
+// Each camera is a Sony FR7 (full frame; 16:9 video uses the sensor's full 35.6 mm width) with a Sony SELP28135G, 28-135 mm.
+// Zoom 0-100 runs from 28 mm to 135 mm, each step magnifying by the same amount. fov gives the horizontal angle of view in degrees:
+// 64.9 at 28 mm, 15.0 at 135 mm.
+const LENS={wide:28,tele:135,sensor:35.6},focal=z=>LENS.wide*(LENS.tele/LENS.wide)**(z/100),fov=z=>2*Math.atan(LENS.sensor/2/focal(z))*180/Math.PI;
+/* Lens and tracking, per camera: Camera.N.AutoFocus, .AutoIris, .Tracking (true/false), .Focus (0-100, 50 = sharp in the simulation)
+   and .Iris, in thirds of a stop from where auto iris left it (+ = more open). The FR7s show it as an F-number (F4-F22 on this lens),
+   the SRG-A40s as steps. .AutoWhiteBalance (true/false) and .WhiteBalance, in steps from where auto left it (+ = warmer):
+   the FR7s show it in kelvin, 100 K a step; the SRG-A40s set white balance with red and blue gains, so they show steps.
+   Held buttons send Camera.FocusNear / FocusFar / IrisOpen / IrisClose / WhiteBalanceCooler / WhiteBalanceWarmer for the selected camera.
+   Auto tracking settings, per camera: .TrackPeople (1-4, people to keep in frame: MHC's Chat FramingTargetPeopleNumber) and
+   .TrackBy ('Face' or 'Body': MHC's Chat DetectionModel. Only 1 has been seen on this system; 1 = Face, 2 = Body is a guess to check). */
+const FSTOPS=['4','4.5','5','5.6','6.3','7.1','8','9','10','11','13','14','16','18','20','22'],FAT=3; // auto iris sits at F5.6 in the simulation
+const irisRange=c=>c.model==='FR7'?[FAT-FSTOPS.length+1,FAT]:[-9,9];
+const KAUTO=4300,wbRange=c=>c.model==='FR7'?[(2000-KAUTO)/100,(15000-KAUTO)/100]:[-20,20]; // auto white balance reads 4300 K in the simulation; the FR7 takes 2000-15000 K
+const signed=v=>v?(v>0?'+':'−')+Math.abs(v):'0';
+const wbText=c=>{const v=S[`Camera.${c.n}.WhiteBalance`];return c.model==='FR7'?(KAUTO+v*100)+'K':signed(v)};
+const irisText=c=>{const p=`Camera.${c.n}.`,v=S[p+'Iris'];return c.model==='FR7'?'F'+FSTOPS[FAT-v]:v?(v>0?'+':'−')+Math.abs(v):'0'};
+CAMERAS.forEach(c=>{Object.assign(S,{[`Camera.${c.n}.AutoFocus`]:true,[`Camera.${c.n}.AutoIris`]:true,[`Camera.${c.n}.Tracking`]:false,[`Camera.${c.n}.Focus`]:50,[`Camera.${c.n}.Iris`]:0,[`Camera.${c.n}.AutoWhiteBalance`]:true,[`Camera.${c.n}.WhiteBalance`]:0,[`Camera.${c.n}.TrackPeople`]:1,[`Camera.${c.n}.TrackBy`]:'Face'});
+  S[`Camera.${c.n}.Pan`]=0;S[`Camera.${c.n}.Tilt`]=0;S[`Camera.${c.n}.Zoom`]=30;if(c.track!=null)S[`Camera.${c.n}.Track`]=c.track});
+const camX=c=>c.track==null?c.x:TRACK.from+(TRACK.to-TRACK.from)*S[`Camera.${c.n}.Track`]/100;
+
+/* ------------------------------------------------------------------
+   PROCESSOR LINK
+   Out: every action calls send(name, value) and fires a 'panel:send' event.
+   In:  call Panel.receive(name, value) with feedback; the screen follows it.
+   On a Crestron CH5 project, loading CrComLib first connects the names as signals.
+------------------------------------------------------------------- */
+const text=(el,v)=>{if(el.textContent!==v)el.textContent=v};
+const type=v=>typeof v==='boolean'?'b':typeof v==='number'?'n':'s';
+function send(name,value){
+  dispatchEvent(new CustomEvent('panel:send',{detail:{name,value}}));
+  if(window.CrComLib)CrComLib.publishEvent(type(value),name,value);
+}
+// Locked: sources can't be moved or resized by hand. Layout, scale, position, sources and backgrounds all still change.
+const locked=id=>S[id+'.LayoutLocked'];
+function set(name,value){if(S[name]===value)return;S[name]=value;if(value==='None')guide=null;send(name,value);paint();const id=name.split('.')[0];if(SCREENS[id])sendGeometry(id)}
+/* Where each source sits, as % of its screen, with null for sources not shown.
+   After a drag the layout is 'Custom' and that screen's own slots are used. */
+let guide=null; // the source being tapped, moved or resized, {id, i, keep}, while its measurements show
+const guided=(id,i)=>!!guide&&guide.id===id&&guide.i===i&&!locked(id);
+function boxes(id,layout=S[id+'.Layout'],scale=S['Display.Scale'],place=S['Display.Position']){
+  const scr=SCREENS[id],L=scr.layouts.find(l=>l.name===layout)||scr.layouts[1],own=layout==='Custom'&&scr.custom,
+    k=id==='Display'?scale/100:1,to=L.pack&&L.pack[place],at=own||(L.at?L.at[place]:L.slots);
+  return Array.from({length:scr.n},(_,i)=>{if(!at[i])return null;
+    let [x,y,s,a=scr.shape]=at[i];if(!own&&to!==undefined)x=to+(x-to)*k;
+    const h=Math.min(100,100/a,s*k),w=h*a,fit=(v,half)=>Math.max(half,Math.min(100-half,v));
+    return {x:fit(x,w/2),y:fit(y,h/2),w,h,s,a}});
+}
+/* The processor also gets the finished rectangles in screen pixels, so it needs no layout logic of its own. */
+let sent={};
+function geometry(id){const g={},{w,h}=SCREENS[id];boxes(id).forEach((s,i)=>{const p=`${id}.Source${i+1}.`;if(S[p+'Input']==='None')s=null;g[p+'Visible']=!!s;
+  if(s){g[p+'Left']=Math.round((s.x-s.w/2)/100*w);g[p+'Top']=Math.round((s.y-s.h/2)/100*h);g[p+'Width']=Math.round(s.w/100*w);g[p+'Height']=Math.round(s.h/100*h)}});return g}
+const allGeometry=()=>Object.assign({},...Object.keys(SCREENS).map(geometry));
+function sendGeometry(id){const g=geometry(id);Object.keys(g).forEach(k=>{if(sent[k]!==g[k])send(k,g[k])});sent={...sent,...g}}
+function pickLayout(id,name){const scr=SCREENS[id];scr.custom=null;guide=null;
+  set(id+'.Layout',name);paint()}
+function receive(name,value){if(/\.Meter$/.test(name)){S[name]=value;heard[name]=performance.now();return} // meters change many times a second, so they skip the full redraw
+  if(drag&&drag.name===name)return;S[name]=value;paint();sent={...sent,...allGeometry()}}
+window.Panel={receive,state:S};
+
+/* ---------- Drawing helpers ---------- */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ICON={lock:'M6 11h12v9H6zM8.500 11V7.500a3.500 3.500 0 0 1 7 0V11',unlock:'M6 11h12v9H6zM8.500 11V7.500a3.500 3.500 0 0 1 6.800-1.200',mic:'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
+ micoff:'M9 9v2a3 3 0 0 0 5 2M15 10V6a3 3 0 0 0-6-1M5 11a7 7 0 0 0 12 5M19 11v1M12 18v3M4 3l16 18',
+ vol:'M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6',target:'M12 2.500v4M12 17.500v4M2.500 12h4M17.500 12h4M12 7.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9z',voloff:'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6',
+ // Stand-ins for words that don't fit: the room plan from above, the audience, the presenter at the lectern,
+ // one to three chevrons for speed, a handheld mic and a beltpack
+ overhead:'M4 4h16v16H4zM7.500 8h2M11 8h2M14.500 8h2M7.500 12h2M11 12h2M14.500 12h2M9 16.500h6',
+ audience:'M7 11a2.500 2.500 0 1 0 0-5a2.500 2.500 0 0 0 0 5zM17 11a2.500 2.500 0 1 0 0-5a2.500 2.500 0 0 0 0 5zM2.500 19a4.500 4.500 0 0 1 9 0M12.500 19a4.500 4.500 0 0 1 9 0',
+ presenter:'M12 7.500a2.500 2.500 0 1 0 0-5a2.500 2.500 0 0 0 0 5zM7 14.500a5 5 0 0 1 10 0M7.500 14.500h9l-1.500 7h-6z',
+ cam:'M3 7h12v10H3zM15 11l6-3v8l-6-3',
+ spSlow:'M10 6l6 6l-6 6',spMedium:'M6 6l6 6l-6 6M12 6l6 6l-6 6',spFast:'M3 6l6 6l-6 6M9 6l6 6l-6 6M15 6l6 6l-6 6',
+ handheld:'M10 2.500h4v6h-4zM9.500 8.500h5l-1 13h-3z',beltpack:'M7 7h10v14H7zM14 7V2.500M10 11h4M10 14h4',
+ // Camera conventions: a flower for near focus and a mountain for far, a small and a large aperture, a snowflake and a sun
+ near:'M12 12a2 2 0 1 0 0-4a2 2 0 0 0 0 4zM12 8V5M14 10h3M12 12v3M10 10H7M12 15v6M12 18c-2.500 0-4-1.500-4.500-3M12 18c2.500 0 4-1.500 4.500-3',
+ far:'M2 19l7-11l4 6l3-4l6 9z',
+ irisClose:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 9.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5z',
+ irisOpen:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 5.500a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13z',
+ cool:'M12 3v18M4.200 7.500l15.600 9M4.200 16.500l15.600-9M9.500 4.500L12 7l2.500-2.500M9.500 19.500L12 17l2.500 2.500',
+ warm:'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900L7 7M17 17l2.100 2.100M4.900 19.100L7 17M17 7l2.100-2.100',
+ home:'M3 11l9-7.500l9 7.500M5.500 9.500V20h13V9.500M10 20v-5h4v5',
+ zoomin:'M10.500 4a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13zM15.200 15.200L21 21M7.500 10.500h6M10.500 7.500v6',
+ zoomout:'M10.500 4a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13zM15.200 15.200L21 21M7.500 10.500h6',
+ hangup:'M3 14.500c5-4.700 13-4.700 18 0l-2.500 2.500l-3.500-1.500v-2.500c-2-.700-4-.700-6 0v2.500L5.500 17z',
+ power:'M12 3v9M7 6a8 8 0 1 0 10 0',restart:'M4 12a8 8 0 1 0 2.300-5.700M4 3v4h4',
+ wall:'M2 6h20v9H2zM8 19h8',
+ sunrise:'M2 18h20M6.500 18a5.500 5.500 0 0 1 11 0M12 5v4M4.600 9.600l2.200 2.200M19.400 9.600l-2.200 2.200M5 21.500h14',
+ moon:'M19.500 14.500A8 8 0 1 1 9.500 4.500a6.500 6.500 0 0 0 10 10zM17 3v4M15 5h4',
+ server:'M3 3.500h18v7H3zM3 13.500h18v7H3zM6.500 7h1.500M6.500 17h1.500M13 5.500v3l2.500-1.500zM13 15.500v3l2.500-1.500z',
+ ppt:'M2 7h15v10H2zM7.500 20.500h4M9.500 17v3.500M6.500 7V3.500h15.500v10H17M5.500 14v-3M9 14V9.500M12.500 14v-2'};
+const VF={up:'chevron-up',down:'chevron-down',left:'chevron-left',right:'chevron-right',keys:'keyboard',person:'user',gear:'settings'};
+const fico=n=>ico(n).replace('class="ico"','class="ico fi"'); // an icon shown only when its group's words don't fit
+const ico=n=>VF[n]?`<i class="p-icon--${VF[n]}" aria-hidden="true"></i>`:`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
+const seg=(name,vals,fmt=x=>x,label='')=>`<div class="p-segmented-control"><div class="p-segmented-control__list" role="group" aria-label="${label}">${vals.map(v=>`<button class="p-segmented-control__button" data-set="${name}" data-v="${v}">${fmt(v)}</button>`).join('')}</div></div>`;
+const fader=(name,label,dir)=>`<div class="fader ${dir}" role="slider" tabindex="0" data-fader="${name}" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-orientation="${dir==='v'?'vertical':'horizontal'}"><i></i><em></em></div>`;
+
+/* Menu icons: the wide wall, the presenter's floor screen, a video camera, a bulb, faders, people, power */
+const MENU={display:'M2 6h20v9H2zM8 19h8',dsm:'M4 4h16v11H4zM8 15l-2 5h12l-2-5M7.500 8h9M7.500 11h5',camera:'M3 7h12v10H3zM15 11l6-3v8l-6-3',
+ lighting:'M9 17c0-2.500-3-3.800-3-7.500a6 6 0 0 1 12 0c0 3.700-3 5-3 7.500zM10 20.500h4',audio:'M6 4v16M12 4v16M18 4v16M3.500 9h5M9.500 15h5M15.500 7h5',
+ meet:'M9 11a3.500 3.500 0 1 0 0-7a3.500 3.500 0 0 0 0 7zM2.500 20a6.500 6.500 0 0 1 13 0M16 4.300a3.500 3.500 0 0 1 0 6.400M18 14.300a6.500 6.500 0 0 1 3.500 5.700',system:'M12 3v9M7 6a8 8 0 1 0 10 0'};
+Object.entries(MENU).forEach(([p,d])=>$$(`[data-page=${p}]`).forEach(a=>{if(a.getAttribute('role')==='tab')a.innerHTML=`<span class="lbl">${a.textContent}</span>`;a.insertAdjacentHTML('afterbegin',`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`)}));
+
+/* Pictures of a background: one, four for a loop, none for blank */
+const pictures=id=>(LOOPS[id]||[id]).map(b=>{const n=+b.slice(2);return n>=1&&n<=11?`<i style="background-image:url(backgrounds/bg-${String(n).padStart(2,'0')}.jpg)"></i>`:''}).join('');
+
+/* What each source looks like on the wall */
+const heads=[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]].map(([c,r],i)=>`<g transform="translate(${6+c*50} ${8+r*38})"><rect width="48" height="35" rx="2" fill="${['#37526b','#5a4668','#3c6157','#6b4a3a','#48506e','#654055'][i]}"/><circle cx="24" cy="14" r="6.500" fill="#e9d6c8"/><path d="M11 35a13 12 0 0 1 26 0z" fill="#e9d6c8"/></g>`).join('');
+const apps=[0,1,2,3,4,5,6,7,8,9].map(i=>`<rect x="${12+i%5*28}" y="${50+(i>4)*17}" width="24" height="13" rx="2.500" fill="${['#4c8bd0','#d85c5c','#e7e2dd','#59a383','#e0a13e','#8d6cc4','#e7e2dd','#4c8bd0','#d85c5c','#59a383'][i]}"/>`).join('');
+const slide=c=>`<rect width="160" height="90" fill="#f7f7f7"/><rect width="160" height="22" fill="${c}"/><path d="M10 11h70" stroke="#fff" stroke-width="5"/><path d="M12 36h62M12 48h54M12 60h60M12 72h44" stroke="#777" stroke-width="4"/><path d="M96 76V56h12v20zM114 76V44h12v32zM132 76V34h12v42z" fill="${c}"/>`;
+const notes=c=>`<rect width="160" height="90" fill="#1d1d1d"/><svg x="8" y="8" width="48" height="27" viewBox="0 0 160 90">${slide(c)}</svg><path d="M64 12h86M64 23h78M64 34h84M8 48h142M8 59h134M8 70h140M8 81h80" stroke="#f2f2f2" stroke-width="5"/>`;
+const PPT={main:'#0f6b3c',backup:'#8a4a00'};
+const PIC={'PPT Main':slide(PPT.main),'PPT Backup':slide(PPT.backup),'PPT Main slides':slide(PPT.main),'PPT Backup slides':slide(PPT.backup),'PPT Main notes':notes(PPT.main),'PPT Backup notes':notes(PPT.backup),
+ 'Media Server':`<rect width="160" height="90" fill="#2b1d4f"/><path d="M0 70Q40 40 80 62T160 46V90H0z" fill="#5a3fa0"/><circle cx="80" cy="42" r="20" fill="#fff" opacity=".92"/><path d="M74 31l18 11l-18 11z" fill="#2b1d4f"/>`,
+ 'Remote caller':`<rect width="160" height="90" fill="#37526b"/><circle cx="80" cy="36" r="17" fill="#e9d6c8"/><path d="M44 90a36 33 0 0 1 72 0z" fill="#e9d6c8"/>`,
+ 'Timer':`<rect width="160" height="90" fill="#000"/><text x="80" y="65" text-anchor="middle" fill="#fff" style="font:600 56px 'Ubuntu Sans',sans-serif">12:30</text>`,
+ 'Google Meet':`<rect width="160" height="90" fill="#202124"/>${heads}`,
+ 'Apple TV':`<rect width="160" height="90" fill="#26354d"/><path d="M0 44L45 18L78 36L112 12L160 42V90H0z" fill="#3e5878"/>${apps}`,
+ 'Podium':`<rect width="160" height="90" fill="#fbf7f3"/><rect width="50" height="90" fill="#77216f"/><path d="M62 24h74M62 34h52" stroke="#2c0a23" stroke-width="5"/><path d="M62 50h80M62 58h72M62 66h78" stroke="#b7a5b1" stroke-width="3"/>`};
+
+/* ---------- Build pages ---------- */
+const wallOf=id=>$(`.wall[data-screen=${id}]`);
+Object.entries(SCREENS).forEach(([id,scr])=>{scr.pick=1;scr.custom=null;
+  const ns=Array.from({length:scr.n},(_,i)=>i+1);
+  wallOf(id).insertAdjacentHTML('beforeend',ns.map(n=>`<div class="src gone s${n}" data-src="${n}" tabindex="0" role="button"><div class="pic"></div><b></b><div class="grip"></div></div>`).join('')+
+    '<div class="guides" aria-hidden="true" hidden><i class="gl"><span></span></i><i class="gr"><span></span></i><i class="gt"><span></span></i><i class="gb"><span></span></i></div>'+`<button class="lock" data-lock="${id}" aria-label="Lock sources in place"></button>`);
+  const pk=$(`[data-picks=${id}]`);if(pk)pk.innerHTML=`${pk.hasAttribute('data-nohead')?'':`<h2 class="p-heading--5" data-pickname="${id}" role="status"></h2>`}
+    <div class="inputs" role="group" aria-label="What it shows">${scr.sources.map(s=>`<button data-source="${s}"></button>`).join('')}</div>`;
+  $(`[data-layouts=${id}]`).innerHTML=scr.layouts.map(l=>`<button data-layout="${l.name}"><div class="mini"></div><span>${l.name}</span></button>`).join('')});
+// Under the wall: how the sources sit on it, then the background. Each a joined row of choices under its heading, like Layout and the sources.
+$('#scales').innerHTML=`${[50,75,100].map(v=>`<button data-set="Display.Scale" data-v="${v}">${v}%</button>`).join('')}<button id="scale"></button>`;
+$('#places').innerHTML=`${PLACES.map(v=>`<button data-set="Display.Position" data-v="${v}">${v}</button>`).join('')}`;
+// DSM: up to four sources, so one row of choosers in their colours, then the inputs for the one chosen
+$('#dslots').innerHTML=[1,2,3,4].map(n=>`<button data-dslot="${n}" style="--own:var(--source-${n})"><i class="sw" aria-hidden="true"></i>${n}</button>`).join('');
+// One column per source, each with every input, so nothing has to be picked on the wall first
+$('#slots').innerHTML=[1,2].map(n=>`<div class="slot picks" data-slot="${n}" data-pick="${n}"><div class="lhead"><h2 class="p-heading--5">Source ${n}</h2><p class="note"></p></div>
+  <div class="inputs" role="group" aria-label="Source ${n} shows">${SCREENS.Display.sources.map(s=>`<button data-source="${s}" data-slot="${n}">${s}</button>`).join('')}</div></div>`).join('');
+// Backgrounds open in a sheet: chosen once per event, so they don't take room from the controls used all the time
+const bgName=b=>({BG12:'Blank',LOOP1:'Loop 1',LOOP2:'Loop 2'})[b]||'Background '+b.slice(2).replace(/^0/,'');
+function bgSheet(){openSheet('bgsheet',dialog('bgsheet','Background',`<div class="thumbs">${BACKGROUNDS.map(b=>`<button data-set="Display.Background" data-v="${b}" aria-pressed="${S['Display.Background']===b}"><div class="art${LOOPS[b]?' four':''}">${pictures(b)}</div><span>${BG_LABEL[b]||b.slice(2)}</span></button>`).join('')}</div>`));
+  sheetKey=()=>closeSheet()}
+
+const shell=inner=>`<defs><clipPath id="room"><path d="M20 56H740V610L804 714H-44L20 610z"/></clipPath></defs><path d="M20 50H740V610L804 714H-44L20 610z" fill="var(--raised)"/>
+  <path d="M51 243V356M42 356V469M33 469V582M709 243V356M718 356V469M727 469V582" stroke="var(--line)" stroke-width="6"/>${inner}
+  <path d="M-44 714L20 610V50H740V610L804 714" fill="none" stroke="var(--line)" stroke-width="4"/>
+  <rect x="80" y="42" width="600" height="14" fill="var(--text)"/><text x="380" y="30">LED wall</text>
+  <text x="380" y="480">Audience</text>`;
+$('#camplan').innerHTML=shell(`<path d="M88 680H672" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/><path d="M380 668V692" stroke="var(--text)" stroke-width="3"/><text x="380" y="752">Camera track</text>
+  <g id="cones" clip-path="url(#room)"></g>`)+CAMERAS.map(c=>`<g class="cam" role="button" tabindex="0" data-cam="${c.n}" aria-label="Camera ${c.n}, ${c.name}" transform="translate(${c.x} ${c.y})"><circle class="hit" r="66"/><circle r="44"/><text y="13">${c.n}</text></g>`).join('');
+const pad=(p,mid)=>`<div class="pad">${[['u','Up','up'],['l','Left','left'],['r','Right','right'],['d','Down','down']].map(([c,k,i])=>`<button class="${c}" data-hold="${p}${k}" aria-label="${k}">${ico(i)}</button>`).join('')}${mid}</div>`;
+// Lens and tracking share one three-column grid: a heading band, then rows of standard buttons, so every edge lines up
+const lensCell=(k,name,a,b,ia,ib,la=a,lb=b)=>`<div class="cell lens"><div class="top"><h2 class="p-heading--5">${name}</h2><span class="num" id="${k.toLowerCase()}num"></span></div>
+  <div class="p-segmented-control"><div class="p-segmented-control__list" role="group" aria-label="${name} mode">${['Auto','Manual'].map(m=>`<button class="p-segmented-control__button" data-auto="Auto${k}" data-v="${m==='Auto'}"><span class="lbl">${m}</span><b class="fi" aria-hidden="true">${m[0]}</b></button>`).join('')}</div></div>
+  <div class="moves" role="group" aria-label="${name} by hand"><button data-hold="Camera.${k}${a}" aria-label="${name} ${a.toLowerCase()}">${fico(ia)}<span class="lbl">${la}</span></button><button data-hold="Camera.${k}${b}" aria-label="${name} ${b.toLowerCase()}">${fico(ib)}<span class="lbl">${lb}</span></button></div></div>`;
+const camSeg=(attr,k,name,vals,fmt=v=>v)=>`<div class="cell"><div class="top"><h2 class="p-heading--5">${name}</h2></div>
+  <div class="p-segmented-control"><div class="p-segmented-control__list" role="group" aria-label="${name}">${vals.map(v=>`<button class="p-segmented-control__button" ${attr}="${k}" data-v="${v}">${fmt(v)}</button>`).join('')}</div></div></div>`;
+$('#camgrid').innerHTML=lensCell('Focus','Focus','Near','Far','near','far')+lensCell('Iris','Iris','Close','Open','irisClose','irisOpen')+lensCell('WhiteBalance','White balance','Cooler','Warmer','cool','warm','Cool','Warm')
+  +'<hr>'+camSeg('data-auto','Tracking','Auto tracking',[false,true],v=>v?'On':'Off')+camSeg('data-camset','TrackPeople','People in frame',[1,2,3,4])+camSeg('data-camset','TrackBy','Track by',['Face','Body']);
+// Under the picture: back to the start position, then the moves that aren't aiming: along the track, and zoom
+const rocker=(id,name,a,b,ia,ib)=>`<div class="rocker"${id?` id="${id}"`:''} role="group" aria-label="${name}"><button data-hold="Camera.${a}" aria-label="${name}: ${ia[1]}">${ico(ia[0])}</button><span aria-hidden="true">${name}</span><button data-hold="Camera.${b}" aria-label="${name}: ${ib[1]}">${ico(ib[0])}</button></div>`;
+$('#movebar').innerHTML=rocker('','Zoom','ZoomOut','ZoomIn',['zoomout','out'],['zoomin','in'])+rocker('track','Track','TrackLeft','TrackRight',['left','left'],['right','right'])
+  +`<button id="camhome">${ico('home')}<span class="lbl">Home</span></button>`;
+// The six cameras, laid out as they sit in the room: wall, sides, then the rear track, left and right
+const CAM_SHORT={1:'Audience left',2:'Audience right',3:'Side left',4:'Side right',5:'Track left',6:'Track right'};
+$('#camlist').innerHTML=CAMERAS.map(c=>`<button data-set="Camera.Select" data-v="${c.n}" aria-label="Camera ${c.n}, ${c.name}"><b>${c.n}</b><span>${CAM_SHORT[c.n]}</span><i class="live" title="Auto tracking" hidden></i></button>`).join('');
+
+// The lights in two rows of three, lined up: the spots, then the washes and the house lights
+$('#levels').innerHTML=LIGHTS.map(([id,n])=>`<div><div class="top"><h2 class="p-heading--5">${n}</h2><span class="num" data-num="Lighting.${id}"></span></div>${fader('Lighting.'+id,n,'h')}</div>`).join('');
+
+$('#desk').innerHTML=CHANNELS.map(([id,n,sub],i)=>(i===8?'<hr>':'')+`<div class="strip" data-strip="${id}"><h2 class="p-heading--5">${n}${sub?`<small>${fico(sub==='Handheld'?'handheld':'beltpack')}<span class="lbl">${sub}</span></small>`:''}</h2><span class="num" data-num="Audio.${id}.Level"></span>${METERED.includes(id)?`<div class="chan">${fader(`Audio.${id}.Level`,n+' level','v')}<div class="meter" data-meter="${id}" aria-hidden="true"><span class="lvl"></span><span class="pk"></span></div></div>`:fader(`Audio.${id}.Level`,n+' level','v')}<div class="rf${sub?'':' line'}" data-rf="${id}">${sub?'':`<p class="peak" role="img" aria-label="${n} peak level"><small>Peak</small><span><output data-peak="${id}">−∞</output><span class="dbu"> dB</span></span></p>`}</div><button data-toggle="Audio.${id}.Mute" aria-label="Mute ${n}"></button></div>`).join('');
+
+$('#meet').innerHTML=`<div class="p-notification--caution notice" id="notonwall"><span>Google Meet is not on the LED wall, so you won’t see these controls move.</span><button id="putmeet">Show on source 1</button></div>
+  <div class="meetmain"><div class="feed" id="meetfeed"><img alt="Google Meet preview"><b>Google Meet</b><span>Placeholder</span></div>
+  <div class="joined" id="meetbar" role="group" aria-label="In the call"><button data-toggle="Meet.MicOn" id="mmic"></button><button data-toggle="Meet.SelfView" id="mself">${ico('person')}<span>Self view</span></button><button id="openkeys">${ico('keys')}<span>Keyboard</span></button><button data-pulse="Meet.Settings">${ico('gear')}<span>Settings</span></button><button class="p-button--negative" id="end">${ico('hangup')}<span>End call</span></button></div></div>
+  <div class="meetside"><h2 class="p-heading--5" id="h-mnav">Move around Meet</h2>${pad('Meet.','<button class="c" data-pulse="Meet.Click">Click</button>')}
+  <h2 class="p-heading--5" id="h-mcam">Camera in the call</h2><div id="mcams" role="group" aria-labelledby="h-mcam">${CAMERAS.map(c=>`<button data-set="Meet.Camera" data-v="${c.n}" aria-label="Camera ${c.n}, ${CAM_SHORT[c.n]}"><b>${c.n}</b><span>${CAM_SHORT[c.n]}</span></button>`).join('')}</div></div>`;
+
+$('#system').innerHTML=`<div class="sysgroup"><h2 class="p-heading--5" id="h-power">Room</h2>
+  <div id="powerrow">${SYSTEM.slice(0,2).map(a=>`<button data-system="${a.id}">${ico(a.icon)}${a.name}</button>`).join('')}</div></div>
+  <div class="sysgroup"><h2 class="p-heading--5" id="h-restart">If something stops responding</h2><div class="action" role="group" aria-labelledby="h-restart">${SYSTEM.slice(2).map(a=>`<button data-system="${a.id}">${ico(a.icon)}${a.name}</button>`).join('')}</div></div>
+  <div class="sysgroup"><h2 class="p-heading--5">This panel</h2><div class="action"><button id="lockbtn">${ico('lock')}Lock system</button></div></div>`;
+
+/* ---------- Paint state onto the page ---------- */
+const html=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+function paint(){
+  $$('[data-set]').forEach(b=>b.setAttribute('aria-pressed',String(S[b.dataset.set])===b.dataset.v));
+  $$('[data-fader]').forEach(f=>{const v=S[f.dataset.fader];f.style.setProperty('--v',v);f.setAttribute('aria-valuenow',v)});
+  $$('[data-num]').forEach(n=>n.textContent=S[n.dataset.num]);
+  // Wall and DSM
+  Object.keys(SCREENS).forEach(paintScreen);
+  const bg=S['Display.Background'],wa=$('#wallart');
+  html(wa,pictures(bg));wa.classList.toggle('loop',!!LOOPS[bg]);
+  {const k=$('#bgbtn').dataset.bg;if(k!==bg){$('#bgbtn').dataset.bg=bg;html($('#bgbtn'),`<span class="art${LOOPS[bg]?' four':''}">${pictures(bg)}</span>${ico('right')}`);$('#bgbtn').setAttribute('aria-label',`Background: ${bgName(bg)}. Change it`)}}
+  const scale=S['Display.Scale'],preset=[50,75,100].includes(scale);$('#scale').textContent=preset?'Other':scale+'%';$('#scale').setAttribute('aria-pressed',!preset);
+  $('#scale').setAttribute('aria-label',preset?'Enter another scale':`Scale ${scale}%. Enter a number`);
+  const def=LAYOUTS.find(l=>l.name===S['Display.Layout']);$$('#places button').forEach(b=>{b.disabled=!def||!def.at;if(b.disabled)b.setAttribute('aria-pressed','false')});
+  // Cameras
+  const sel=S['Camera.Select'];
+  html($('#cones'),CAMERAS.map(c=>{const half=fov(S[`Camera.${c.n}.Zoom`])/2,len=c.n===sel?1000:84,w=Math.tan(half*Math.PI/180)*len;
+    return `<polygon class="cone${c.n===sel?' on':''}" points="0,0 ${-w},${-len} ${w},${-len}" transform="translate(${camX(c)} ${c.y}) rotate(${c.face+S[`Camera.${c.n}.Pan`]})"/>`}).join(''));
+  $$('.cam').forEach(g=>{const c=CAMERAS.find(c=>c.n===+g.dataset.cam);g.setAttribute('aria-pressed',c.n===sel);g.setAttribute('transform',`translate(${camX(c)} ${c.y})`)});
+  const cam=CAMERAS.find(c=>c.n===sel);{const off=!cam||cam.track==null;$$('#track button').forEach(b=>b.disabled=off);$('#track').classList.toggle('off',off)} // only cameras 5 and 6 ride the track
+  $$('#camlist button').forEach(b=>{b.querySelector('.live').hidden=!S[`Camera.${b.dataset.v}.Tracking`]});
+  if(cam){const p=`Camera.${sel}.`,af=S[p+'AutoFocus'],ai=S[p+'AutoIris'],tr=S[p+'Tracking'];
+    $$('[data-camset]').forEach(b=>{b.setAttribute('aria-pressed',String(S[p+b.dataset.camset])===b.dataset.v);b.disabled=!S[p+'Tracking']});
+    $$('[data-auto]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v?String(!!S[p+b.dataset.auto])===b.dataset.v:!!S[p+b.dataset.auto]));
+    $$('[data-hold^="Camera.Focus"]').forEach(b=>b.disabled=af);$$('[data-hold^="Camera.Iris"]').forEach(b=>b.disabled=ai);const aw=S[p+'AutoWhiteBalance'];$$('[data-hold^="Camera.WhiteBalance"]').forEach(b=>b.disabled=aw); // by hand only in Manual
+    const hm=!!homing[sel],busy=tr||hm;$('#camhome').disabled=busy;{const deg=v=>(v<-.5?'−':'')+Math.abs(Math.round(v))+'°';text($('#pospan'),deg(S[p+'Pan']));text($('#postilt'),deg(S[p+'Tilt']));text($('#poszoom'),Math.round(focal(S[p+'Zoom']))+' mm')}$('#camfeed').classList.toggle('steered',busy);if(!aim)text($('#aimhint'),hm?'Homing. Back in about 5 seconds':tr?'Auto tracking is steering. Turn it off to aim by hand':'Drag on the picture to aim');
+    if(hm){$$('#track button').forEach(b=>b.disabled=true);$('#track').classList.add('off')} // the tracker is steering
+    // Readings show in auto too (what the camera chose, in grey) and in manual (white). Focus is a position: 0 nearest, 100 furthest.
+    const steps=cam.model!=='FR7'; // the SRG-A40s give iris only as steps from where auto left it, so in auto there's no number to show
+    text($('#irisnum'),ai&&steps?'':irisText(cam));text($('#focusnum'),String(Math.round(S[p+'Focus'])));$('#irisnum').classList.toggle('auto',ai);$('#focusnum').classList.toggle('auto',af);
+    text($('#whitebalancenum'),aw&&steps?'':wbText(cam));$('#whitebalancenum').classList.toggle('auto',aw); // the Auto button already says when the camera is in charge
+    html($('#camhud'),`<li>${af?'AF':'MF'}</li><li>${ai?(steps?'Auto iris':'Auto '+irisText(cam)):irisText(cam)}</li><li>${aw?'AWB':(steps?'WB ':'')+wbText(cam)}</li>${tr?'<li class="on">Tracking</li>':''}${hm?'<li class="on">Homing</li>':''}`)}$('#camname').textContent=cam?`${cam.n} ${CAM_SHORT[cam.n]}`:'';$('#feed').setAttribute('aria-label',cam?`Simulated view from camera ${cam.n}`:'');
+  // Lights
+  LIGHTS.forEach(([id])=>{const v=S['Lighting.'+id];
+    const n=$(`[data-num="Lighting.${id}"]`);n.textContent=v?v+'%':'Off';n.classList.toggle('zero',!v)});
+  $('#lxview').setAttribute('aria-label','The room from above. '+LIGHTS.map(([id,n])=>`${n} ${S['Lighting.'+id]||'off'}`).join(', '));
+  // Audio
+  CHANNELS.forEach(([id,n])=>{const m=S[`Audio.${id}.Mute`],e=$(`[data-strip=${id}]`),b=e.querySelector('button');e.classList.toggle('off',m);b.className=m?'p-button--negative':'p-button';b.setAttribute('aria-label',(m?'Unmute ':'Mute ')+n);
+    html(b,ico(id.startsWith('Mic')?(m?'micoff':'mic'):(m?'voloff':'vol'))+(m?'Muted':'Mute'));
+    // Radio status, joined under the fader: signal and battery, each as five blocks like the meters. Yellow when weak or low, red when gone or nearly flat.
+    const v=S[`Audio.${id}.Battery`],r=S[`Audio.${id}.Signal`],t=$(`[data-rf=${id}]`);if(v===undefined)return;
+    const row=(kind,x,name,words)=>{const ok=typeof x==='number'&&x>=0,n=ok?Math.ceil(Math.min(100,x)/20):0,
+        state=!ok?' unknown':x<=10||(kind==='sig'&&x<=0)?' bad':x<=25?' warn':'';
+      return `<div class="${kind}${state}" role="img" aria-label="${ok?`${name} ${Math.round(x)}%${words(x)}`:name+' unknown'}"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="${RF_ICON[kind]}"/></svg><span>${[1,2,3,4,5].map(k=>`<b${k<=n?' class="on"':''}></b>`).join('')}</span></div>`};
+    html(t,row('sig',r,'Signal',x=>x<=0?', none':x<=25?', weak':'')+row('bat',v,'Battery',x=>x<=10?', replace now':x<=25?', low':''))});
+  // Meet
+  const on=S['Meet.MicOn'],mm=$('#mmic'),onWall=boxes('Display').some((s,i)=>s&&S[`Display.Source${i+1}.Input`]==='Google Meet');
+  mm.className=on?'':'p-button--negative';html(mm,ico(on?'mic':'micoff')+`<span>${on?'Mic on':'Mic muted'}</span>`);mm.setAttribute('aria-label',on?'Microphone on. Mute it':'Microphone muted. Unmute it');
+  $('#mself').setAttribute('aria-pressed',S['Meet.SelfView']);
+  $('#notonwall').hidden=onWall;
+  // System
+}
+
+function paintScreen(id){
+  const scr=SCREENS[id],wall=wallOf(id),lock=locked(id),now=boxes(id),layout=S[id+'.Layout'],src=now.map((_,i)=>S[`${id}.Source${i+1}.Input`]),vis=now.map((s,i)=>src[i]==='None'?null:s),shown=src.filter((_,i)=>vis[i]); // now: in the layout. vis: also has something to show
+  const any=now.some(Boolean);if(any&&!now[scr.pick-1])scr.pick=now.findIndex(Boolean)+1; // the source being changed is always one in this layout
+  now.forEach((s,i)=>{const e=wall.querySelector('.s'+(i+1));if(!s){e.classList.add('gone');return} // fades out where it is
+    e.style.left=s.x+'%';e.style.top=s.y+'%';e.style.width=s.w+'%';e.style.height=s.h+'%';if(e.classList.contains('gone')){e.offsetWidth;e.classList.remove('gone')} // jumps to its new place unseen, then fades in
+    e.setAttribute('aria-label',`Source ${i+1}, ${src[i]}.${lock?' Locked in place':' Drag or use the arrow keys to move it. Scroll, or press plus and minus, to resize it'}`);e.classList.toggle('adjusting',guided(id,i));
+    const empty=src[i]==='None';e.classList.toggle('empty',empty);e.classList.toggle('chosen',i+1===scr.pick);e.setAttribute('aria-pressed',i+1===scr.pick);
+    if(!empty)html(e.firstElementChild,`<svg viewBox="0 0 160 90">${PIC[src[i]]||''}</svg>`); // set to None, the old picture stays in place to fade out
+    html(e.children[1],guided(id,i)?sizeText(id,i):`${i+1}<span class="lbl"> ${src[i]}</span>`);fitTag(e)});
+  wall.setAttribute('aria-label',`${scr.what}: ${layout}${shown.length?', '+shown.join(', '):''}`);
+  paintGuides(id);
+  // Picker: changes whichever source is selected on the picture
+  const box=$(`[data-picks=${id}]`);if(box){box.dataset.pick=scr.pick;
+  {const h=box.querySelector('h2');if(h)text(h,any?`Source ${scr.pick}`:'Source')}
+  box.querySelectorAll('[data-source]').forEach(b=>{const n=b.dataset.source;b.disabled=!any;b.setAttribute('aria-pressed',any&&src[scr.pick-1]===n);
+    text(b,n)})}
+  // DSM: which source the inputs change, chosen here or by tapping it on the screen. Sources the layout doesn't use are greyed out.
+  if(id==='DSM')$$('#dslots button').forEach(b=>{const i=b.dataset.dslot-1;b.disabled=!now[i];b.setAttribute('aria-pressed',!!now[i]&&i+1===scr.pick);
+    b.setAttribute('aria-label',`Source ${i+1}${now[i]?', '+src[i]:', not in this layout'}`)});
+  // Display: every source in the layout has its own column; the one picked on the wall is marked
+  if(id==='Display')$$('#slots .slot').forEach(col=>{const i=col.dataset.slot-1,on=!!now[i];col.classList.toggle('off',!on);col.classList.toggle('chosen',on&&i+1===scr.pick);
+    text(col.querySelector('.note'),on?'':'Not in this layout');
+    col.querySelectorAll('[data-source]').forEach(b=>{b.disabled=!on;b.setAttribute('aria-pressed',on&&src[i]===b.dataset.source)})});
+  $$(`[data-layouts=${id}] button`).forEach(b=>{b.setAttribute('aria-pressed',b.dataset.layout===layout);
+    html(b.firstElementChild,boxes(id,b.dataset.layout,84).map((s,i)=>s?`<i class="m${i+1}" style="left:${s.x-s.w/2}%;top:${s.y-s.h/2}%;width:${s.w}%;height:${s.h}%">${i+1}</i>`:'').join(''))});
+  const lb=$(`[data-lock=${id}]`);lb.setAttribute('aria-pressed',lock);html(lb,ico(lock?'lock':'unlock'));wall.classList.toggle('fixed',lock);
+  const g=guide&&guide.id===id&&now[guide.i];
+  $(`[data-hint=${id}]`).textContent=g?`Source ${guide.i+1}: ${sizeText(id,guide.i)}`:'\u00a0';
+}
+
+/* ---------- Press and hold ---------- */
+const held=new Map();
+function press(b){const n=b.dataset.hold;if(held.has(n))return;
+  held.set(n,b);b.classList.add('held');send(n,true);const stepped=n.match(/^Camera\.(Iris|WhiteBalance)/);if(stepped){stepAt[stepped[1]]=0;lensStep(stepped[1]);paint()}
+  if(n.startsWith('Camera.Focus')){const k=`Camera.${S['Camera.Select']}.Focus`;S[k]=Math.max(0,Math.min(100,S[k]+(n.endsWith('Far')?2:-2)));paint()} // a tap nudges focus 2; holding keeps it moving
+  tick()}
+function release(n){const b=held.get(n);if(!b)return;held.delete(n);b.classList.remove('held');send(n,false)}
+const releaseAll=()=>[...held.keys()].forEach(release);
+let ticking=0;const stepAt={Iris:0,WhiteBalance:0};
+// Iris moves in thirds of a stop and white balance in steps: one as soon as the button is pressed, then more while it is held
+const STEPS={Iris:{up:'Open',down:'Close',every:300,range:irisRange},WhiteBalance:{up:'Warmer',down:'Cooler',every:180,range:wbRange}};
+function lensStep(kind){const me=CAMERAS.find(c=>c.n===S['Camera.Select']),s=STEPS[kind],dir=held.has(`Camera.${kind}${s.up}`)-held.has(`Camera.${kind}${s.down}`),now=Date.now();
+  if(!me||!dir||now-stepAt[kind]<s.every)return;stepAt[kind]=now;const k=`Camera.${me.n}.${kind}`,[a,b]=s.range(me);S[k]=Math.max(a,Math.min(b,S[k]+dir))}
+function tick(){if(ticking)return;ticking=setInterval(()=>{
+  if(![...held.keys()].some(k=>k.startsWith('Camera.'))){clearInterval(ticking);ticking=0;return}
+  const p='Camera.'+S['Camera.Select']+'.',v={Slow:.5,Medium:1.4,Fast:3}[S['Camera.Speed']],go=(k,d,a,b)=>S[p+k]=Math.max(a,Math.min(b,S[p+k]+d));
+  if(held.has('Camera.Left'))go('Pan',-v,-170,170); if(held.has('Camera.Right'))go('Pan',v,-170,170);
+  if(held.has('Camera.Up'))go('Tilt',v,-30,90); if(held.has('Camera.Down'))go('Tilt',-v,-30,90);
+  if(held.has('Camera.ZoomIn'))go('Zoom',v,0,100); if(held.has('Camera.ZoomOut'))go('Zoom',-v,0,100);
+  if(held.has('Camera.FocusNear'))go('Focus',-v*.6,0,100); if(held.has('Camera.FocusFar'))go('Focus',v*.6,0,100);
+  const me=CAMERAS.find(c=>c.n===S['Camera.Select']);
+  lensStep('Iris');lensStep('WhiteBalance');
+  if(me&&me.range){
+    if(held.has('Camera.TrackLeft'))go('Track',-v*.5,...me.range); if(held.has('Camera.TrackRight'))go('Track',v*.5,...me.range)}
+  paint()},40)}
+const touch=new Map();
+addEventListener('blur',()=>{releaseAll();drag=null});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll()});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---------- Faders ---------- */
+let drag=null;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)));
+document.addEventListener('pointerdown',e=>{
+  const h=e.target.closest('[data-hold]');
+  if(h&&!h.disabled&&e.button===0){h.setPointerCapture(e.pointerId);touch.set(e.pointerId,h.dataset.hold);press(h);return}
+  const f=e.target.closest('[data-fader]');
+  if(f&&!drag&&e.button===0){const v=f.classList.contains('v');f.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,name:f.dataset.fader,v,from:v?e.clientY:e.clientX,start:S[f.dataset.fader],len:(v?f.clientHeight-18:f.clientWidth-14)}}
+});
+document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
+  const d=drag.v?drag.from-e.clientY:e.clientX-drag.from;set(drag.name,clamp(drag.start+d/drag.len*100,0,100))});
+const up=e=>{if(touch.has(e.pointerId)){release(touch.get(e.pointerId));touch.delete(e.pointerId)}if(drag&&drag.id===e.pointerId)drag=null};
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,up));
+document.addEventListener('lostpointercapture',up);
+
+// Light up the matching fittings in the room while a light's fader is in use
+let lightPick=-1;
+const point=e=>{const f=e.type!=='focusout'&&e.target.closest&&e.target.closest('[data-fader^="Lighting."]');
+  lightPick=f?LIGHTS.findIndex(([id])=>'Lighting.'+id===f.dataset.fader):-1};
+['pointerdown','focusin','focusout'].forEach(t=>document.addEventListener(t,point));
+
+/* ---------- Moving and resizing a source on the wall ----------
+   Drag: move. It snaps to the quarter lines, the middle and the edges; hold Ctrl for no snapping.
+   Arrow keys: 10 px. With Shift 100 px, with Ctrl 1 px.
+   Scroll wheel, plus and minus, pinch, or the corner: resize. Wheel steps are 2%, Shift 10%, Ctrl 1%.
+   Sizes are % of the screen's height, the same as Scale. */
+let move=null,wheel={at:0},settleT={},guideT;
+const MIN_SIZE=10,idOf=el=>el.closest('.wall').dataset.screen;
+const px=(id,i)=>{const s=boxes(id)[i],scr=SCREENS[id],[l,t,w,h]=[(s.x-s.w/2)*scr.w,(s.y-s.h/2)*scr.h,s.w*scr.w,s.h*scr.h].map(v=>Math.round(v/100));
+  return {l,t,w,h,r:Math.max(0,scr.w-l-w),b:Math.max(0,scr.h-t-h)}};
+const sizeText=(id,i)=>{const p=px(id,i);return `${p.w} × ${p.h} px, ${Math.round(boxes(id)[i].h)}%`};
+function place(id,i,x,y,sx=0,sy=0){const s=boxes(id)[i],c=SCREENS[id].custom[i],near=(v,marks,d)=>{const m=marks.find(m=>Math.abs(m-v)<d);return m===undefined?v:m};
+  c[0]=near(Math.max(s.w/2,Math.min(100-s.w/2,x)),[s.w/2,25,50,75,100-s.w/2],sx);
+  c[1]=near(Math.max(s.h/2,Math.min(100-s.h/2,y)),[s.h/2,50,100-s.h/2],sy);paint()}
+function resize(id,i,size,corner){const s=boxes(id)[i],c=SCREENS[id].custom[i];let h=Math.max(Math.min(MIN_SIZE,s.h),Math.min(100,100/s.a,Math.round(size)));
+  if(corner){const l=s.x-s.w/2,t=s.y-s.h/2;h=Math.min(h,100-t,(100-l)/s.a);c[0]=l+h*s.a/2;c[1]=t+h/2}
+  c[2]=h/(id==='Display'?S['Display.Scale']/100:1);paint()}
+// A tap shows the measurements until something else is tapped. The wheel and keys show them briefly.
+const kept=(id,i)=>!!guide&&guide.keep&&guide.id===id&&guide.i===i;
+function choose(id,i){SCREENS[id].pick=i+1;clearTimeout(guideT);guide=locked(id)?null:{id,i,keep:true};paint()}
+function beginCustom(id,i){const scr=SCREENS[id];guide={id,i,keep:kept(id,i)};clearTimeout(guideT);
+  if(S[id+'.Layout']!=='Custom'||!scr.custom){scr.custom=boxes(id).map(s=>s&&[s.x,s.y,s.s,s.a]);S[id+'.Layout']='Custom'}}
+// The screen is told once things stop changing; the measurements stay a little longer so they can be read
+function endCustom(id,wait=0){clearTimeout(settleT[id]);settleT[id]=setTimeout(()=>{if(S[id+'.Layout']!=='Custom')return;send(id+'.Layout','Custom');sendGeometry(id)},wait);
+  clearTimeout(guideT);if(!guide||!guide.keep)guideT=setTimeout(()=>{guide=null;paint()},1800)}
+/* Dotted lines from each edge of the source to the edge of the screen, with the gap in screen pixels */
+function paintGuides(id){const wall=wallOf(id),box=wall.querySelector('.guides'),s=guide&&guided(id,guide.i)?boxes(id)[guide.i]:null;box.hidden=!s;if(!s)return;
+  const p=px(id,guide.i),W=wall.clientWidth,H=wall.clientHeight,l=s.x-s.w/2,t=s.y-s.h/2,R=100-l-s.w,B=100-t-s.h;
+  [['.gl',p.l,{left:0,top:s.y,width:l}],['.gr',p.r,{right:0,top:s.y,width:R}],['.gt',p.t,{top:0,left:s.x,height:t}],['.gb',p.b,{bottom:0,left:s.x,height:B}]].forEach(([q,n,css])=>{
+    const e=box.querySelector(q),tag=e.firstElementChild;Object.entries(css).forEach(([k,v])=>e.style[k]=Math.max(0,v)+'%');tag.textContent=n;
+    const room=css.width!==undefined?css.width/100*W-tag.offsetWidth:css.height/100*H-tag.offsetHeight;e.classList.toggle('tight',room<8)})}
+
+const gap=m=>Math.hypot(m.ax-m.bx,m.ay-m.by);
+document.addEventListener('pointerdown',e=>{
+  if(move){if(e.pointerType==='touch'&&move.pinch===undefined&&!locked(move.sc)&&e.target.closest('.wall')){ // second finger: pinch
+      Object.assign(move,{pinch:e.pointerId,bx:e.clientX,by:e.clientY,on:true});beginCustom(move.sc,move.i);move.size=boxes(move.sc)[move.i].h;move.gap=Math.max(20,gap(move));paint()}
+    return}
+  const el=e.target.closest('.src');if(!el){if(guide){guide=null;paint()}return}if(e.button!==0)return;
+  const sc=idOf(el),i=el.dataset.src-1,s=boxes(sc)[i];el.setPointerCapture(e.pointerId);
+  choose(sc,i); // touching a source also selects it in the picker
+  move={id:e.pointerId,sc,el,i,ax:e.clientX,ay:e.clientY,px:e.clientX,py:e.clientY,x:s.x,y:s.y,size:s.h,shape:s.a,corner:!!e.target.closest('.grip'),on:false}});
+document.addEventListener('pointermove',e=>{if(!move)return;const m=move;
+  if(e.pointerId===m.id){m.ax=e.clientX;m.ay=e.clientY}else if(e.pointerId===m.pinch){m.bx=e.clientX;m.by=e.clientY}else return;
+  if(m.pinch!==undefined){resize(m.sc,m.i,m.size*gap(m)/m.gap);return}
+  if(locked(m.sc))return;
+  const r=wallOf(m.sc).getBoundingClientRect(),dx=m.ax-m.px,dy=m.ay-m.py;
+  if(!m.on){if(Math.hypot(dx,dy)<8)return;m.on=true;m.el.classList.add('moving');beginCustom(m.sc,m.i)}
+  if(m.corner)resize(m.sc,m.i,m.size+(dx/r.width*100/m.shape+dy/r.height*100)/2,true);
+  else{const snap=e.ctrlKey?0:800;place(m.sc,m.i,m.x+dx/r.width*100,m.y+dy/r.height*100,snap/r.width,snap/r.height)}});
+const drop=e=>{if(!move||(e.pointerId!==move.id&&e.pointerId!==move.pinch))return;const m=move;move=null;m.el.classList.remove('moving');if(m.on)endCustom(m.sc)};
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,drop));
+
+$$('.wall').forEach(wall=>wall.addEventListener('wheel',e=>{const t=performance.now(),id=wall.dataset.screen,el=e.target.closest('.src'),same=wheel.id===id&&t-wheel.at<600;
+  if(locked(id)||!el&&!same)return;e.preventDefault(); // keep hold of the source if it shrinks away from the pointer
+  if(!same)wheel={id,sum:0,i:el.dataset.src-1};wheel.at=t;if(!boxes(id)[wheel.i])return;
+  const d=(e.deltaY||e.deltaX)*(e.deltaMode===1?33:1),pad=e.ctrlKey&&Math.abs(d)<50; // a trackpad pinch arrives as small Ctrl+wheel steps
+  wheel.sum+=d/(pad?10:100);const n=Math.trunc(wheel.sum);if(!n)return;wheel.sum-=n;
+  beginCustom(id,wheel.i);resize(id,wheel.i,boxes(id)[wheel.i].h-n*(e.shiftKey?10:e.ctrlKey?1:2));endCustom(id,150)},{passive:false}));
+
+document.addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('.src');if(!el)return;
+  const id=idOf(el),i=el.dataset.src-1,d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],z=e.ctrlKey?0:{'+':1,'=':1,'-':-1,_:-1}[e.key];
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(id,i);return}
+  if(!d&&!z||locked(id))return;e.preventDefault();beginCustom(id,i);
+  if(z)resize(id,i,boxes(id)[i].h+z);
+  else{const step=e.shiftKey?100:e.ctrlKey?1:10,p=px(id,i),s=boxes(id)[i],scr=SCREENS[id];
+    place(id,i,d[0]?(p.l+d[0]*step)/scr.w*100+s.w/2:s.x,d[1]?(p.t+d[1]*step)/scr.h*100+s.h/2:s.y)}
+  endCustom(id,150)});
+
+document.addEventListener('focusout',e=>{const el=e.target.closest&&e.target.closest('.src');if(el&&!move&&kept(idOf(el),el.dataset.src-1)){guide=null;paint()}});
+
+/* ---------- Keyboard access ---------- */
+document.addEventListener('keydown',e=>{
+  const t=e.target.closest('[data-fader],[data-hold],.cam');
+  if(e.key==='Escape')closeSheet();
+  if(!t)return;
+  if(t.dataset.fader){const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:10,PageDown:-10}[e.key],n=t.dataset.fader;
+    if(d)set(n,clamp(S[n]+d,0,100));else if(e.key==='Home')set(n,0);else if(e.key==='End')set(n,100);else return;e.preventDefault()}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();if(t.dataset.hold)press(t);else pickCam(+t.dataset.cam)}
+});
+document.addEventListener('keyup',e=>{const h=e.target.closest&&e.target.closest('[data-hold]');if(h&&(e.key==='Enter'||e.key===' '))release(h.dataset.hold)});
+document.addEventListener('focusout',e=>{const n=e.target.dataset&&e.target.dataset.hold;if(n&&![...touch.values()].includes(n))release(n)});
+
+/* ---------- Aim on the picture ----------
+   Press anywhere on the picture and drag: a stick appears under the finger. The direction picks the moves
+   (diagonals move both ways), the distance picks the speed: the stick's rings mark Slow, Medium and Fast. */
+const virt=n=>({dataset:{hold:n},classList:{add(){},remove(){}}});
+const AIM=['Left','Right','Up','Down'];var aim=null; // var: paint reads it, and may run before this line
+function aimTo(dx,dy){const f=$('#camfeed'),max=Math.min(f.clientHeight*.42,f.clientWidth*.3),d=Math.hypot(dx,dy),dead=max*.12,want=new Set();
+  if(d>dead){if(Math.abs(dx)>Math.abs(dy)*.45)want.add(dx<0?'Left':'Right');if(Math.abs(dy)>Math.abs(dx)*.45)want.add(dy<0?'Up':'Down')}
+  const sp=d<max*.45?'Slow':d<max*.8?'Medium':'Fast';if(want.size&&S['Camera.Speed']!==sp)set('Camera.Speed',sp);
+  AIM.forEach(k=>want.has(k)?press(virt('Camera.'+k)):release('Camera.'+k));
+  const k=d>max?max/d:1,s=$('#stick');s.style.setProperty('--r',max.toFixed(1)+'px');s.firstChild.style.transform=`translate(${(dx*k).toFixed(1)}px,${(dy*k).toFixed(1)}px)`;
+  s.classList.toggle('moving',want.size>0);text($('#aimhint'),want.size?sp:'Drag to aim')}
+function aimEnd(){if(!aim)return;aim=null;AIM.forEach(k=>release('Camera.'+k));$('#stick').hidden=true;paint()}
+$('#camfeed').addEventListener('pointerdown',e=>{if(e.button!==0||aim)return;$('#camfeed').focus({preventScroll:true});const cam=`Camera.${S['Camera.Select']}.`;
+  if(S[cam+'Tracking']||homing[S['Camera.Select']]){const h=$('#aimhint');h.classList.remove('nudge');void h.offsetWidth;h.classList.add('nudge');return}
+  e.preventDefault();try{$('#camfeed').setPointerCapture(e.pointerId)}catch{} // keeps the drag when the finger leaves the picture
+  const r=$('#camfeed').getBoundingClientRect();
+  aim={id:e.pointerId,x:e.clientX,y:e.clientY};const s=$('#stick');s.style.left=(e.clientX-r.left)+'px';s.style.top=(e.clientY-r.top)+'px';s.hidden=false;aimTo(0,0)});
+$('#camfeed').addEventListener('pointermove',e=>{if(aim&&e.pointerId===aim.id)aimTo(e.clientX-aim.x,e.clientY-aim.y)});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>$('#camfeed').addEventListener(t,e=>{if(aim&&e.pointerId===aim.id)aimEnd()}));
+// From a keyboard: the arrow keys aim, + and - zoom, while the picture has focus
+const AIM_KEYS={ArrowLeft:'Left',ArrowRight:'Right',ArrowUp:'Up',ArrowDown:'Down','+':'ZoomIn','=':'ZoomIn','-':'ZoomOut'};
+$('#camfeed').addEventListener('keydown',e=>{const k=AIM_KEYS[e.key];if(!k)return;e.preventDefault();
+  if((S[`Camera.${S['Camera.Select']}.Tracking`]||homing[S['Camera.Select']])&&!k.startsWith('Zoom'))return;press(virt('Camera.'+k))});
+$('#camfeed').addEventListener('keyup',e=>{const k=AIM_KEYS[e.key];if(k)release('Camera.'+k)});
+$('#camfeed').addEventListener('blur',()=>{aimEnd();Object.values(AIM_KEYS).forEach(k=>release('Camera.'+k))});
+
+/* Homing, simulated. The real camera runs its own check after Camera.Home: all the way left, then right, then up, then down,
+   then it settles at home (straight ahead, level, zoom back to 30). About 5 seconds; nothing else moves it meanwhile. */
+var homing={}; // var: paint reads it, and may run before this line
+const HOME_STEPS=[['Pan',-170,1100],['Pan',170,1500],['Tilt',90,1000],['Tilt',-30,1000],['Settle',0,400]];
+const smooth=f=>f<.5?2*f*f:1-2*(1-f)*(1-f);
+function homeCam(n){releaseAll();aimEnd();pulse('Camera.Home');const p=`Camera.${n}.`;homing[n]={t:performance.now(),pan:S[p+'Pan'],tilt:S[p+'Tilt'],zoom:S[p+'Zoom']};paint()}
+setInterval(()=>{const now=performance.now(),ns=Object.keys(homing);if(!ns.length)return;
+  ns.forEach(n=>{const h=homing[n],p=`Camera.${n}.`;let t=now-h.t,pan=h.pan,tilt=h.tilt;
+    for(const [k,to,ms] of HOME_STEPS){const f=t<ms?smooth(t/ms):1;
+      if(k==='Pan'){S[p+'Pan']=pan+(to-pan)*f;S[p+'Tilt']=tilt}else if(k==='Tilt'){S[p+'Pan']=pan;S[p+'Tilt']=tilt+(to-tilt)*f}
+      else{S[p+'Pan']=pan*(1-f);S[p+'Tilt']=tilt*(1-f);S[p+'Zoom']=h.zoom+(30-h.zoom)*f}
+      if(t<ms)return;t-=ms;if(k==='Pan')pan=to;else if(k==='Tilt')tilt=to}
+    S[p+'Pan']=0;S[p+'Tilt']=0;S[p+'Zoom']=30;delete homing[n]});
+  paint()},40);
+
+/* ---------- Taps ---------- */
+function pickCam(n){releaseAll();set('Camera.Select',n)}
+function pulse(n){send(n,true);send(n,false)}
+function power(state){const scr=SCREENS.Display;scr.custom=null;guide=null;
+  Object.entries(POWER[state]).forEach(([k,v])=>{S[k]=v;send(k,v)});
+  sent=allGeometry();Object.entries(geometry('Display')).forEach(([k,v])=>send(k,v));
+  S['System.Power']=state;send('System.Power',state);paint()}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.cam');if(c)return pickCam(+c.dataset.cam);
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.set==='Camera.Select')pickCam(+d.v);
+  else if(d.set){set(d.set,typeof S[d.set]==='number'?+d.v:d.v);if(b.closest('.bgsheet'))closeSheet()}
+  else if(d.lock){if(move&&move.sc===d.lock)drop({pointerId:move.id});guide=null;set(d.lock+'.LayoutLocked',!locked(d.lock))}
+  else if(d.toggle)set(d.toggle,!S[d.toggle]);
+  else if(d.camset){const k=`Camera.${S['Camera.Select']}.${d.camset}`;set(k,typeof S[k]==='number'?+d.v:d.v)}
+  else if(d.auto){releaseAll();const p=`Camera.${S['Camera.Select']}.`,on=d.v?d.v==='true':!S[p+d.auto];
+    if(on&&d.auto==='AutoFocus')S[p+'Focus']=50; if(on&&d.auto==='AutoIris')S[p+'Iris']=0; if(on&&d.auto==='AutoWhiteBalance')S[p+'WhiteBalance']=0; // auto takes over: sharp, and back to its own exposure
+    set(p+d.auto,on)}
+  else if(d.layout)pickLayout(b.closest('[data-layouts]').dataset.layouts,d.layout);
+  else if(d.dslot)choose('DSM',d.dslot-1);
+  else if(d.source&&d.slot){SCREENS.Display.pick=+d.slot;set(`Display.Source${d.slot}.Input`,d.source)}
+  else if(d.source){const id=b.closest('[data-picks]').dataset.picks;set(`${id}.Source${SCREENS[id].pick}.Input`,d.source)}
+  else if(b.id==='bgbtn')bgSheet();
+  else if(d.pulse){pulse(d.pulse);b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),250);
+}
+  else if(b.id==='camhome'){const n=S['Camera.Select'];areYouSure({name:'Home',does:`Camera ${n} will move all the way left, then right, then up, then down, and finish at its home position. It takes about 5 seconds, and the picture moves the whole time.`,run:()=>homeCam(n)})}
+  else if(b.id==='scale')numpad();
+  else if(b.id==='openkeys')keyboard();
+  else if(b.id==='putmeet'){set('Display.Source1.Input','Google Meet');if(!boxes('Display')[0])pickLayout('Display','One source')}
+  else if(b.id==='end')areYouSure({name:'End call',does:'This room will leave the Google Meet call.',run:()=>pulse('Meet.EndCall')});
+  else if(b.id==='lockbtn')lockPanel();
+  else if(d.system){const a=SYSTEM.find(a=>a.id===d.system);areYouSure(a)}
+  else if(d.key)sheetKey(d.key);
+});
+
+/* ---------- Number pad and keyboard ---------- */
+let sheetKey=()=>{},opener=null;
+function openSheet(kind,h){$('#sheet').className='p-modal '+kind;opener=document.activeElement;$('#sheet').innerHTML=h;$('#sheet').hidden=false;$('#sheet button').focus({preventScroll:true})}
+function closeSheet(){if($('#sheet').hidden)return;$('#sheet').hidden=true;if(opener)opener.focus({preventScroll:true})}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+const dialog=(kind,title,body)=>`<div class="p-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="mt"><header class="p-modal__header"><h2 class="p-modal__title" id="mt">${title}</h2><button class="p-modal__close" data-key="Close">Close</button></header>${body}</div>`;
+const key=(k,l=k,c='')=>`<button data-key="${k}" class="${c}">${l}</button>`;
+function numpad(){let t='';
+  openSheet('numpad',dialog('numpad','Scale, 1 to 100%',`<div class="echo" id="echo" role="status">${S['Display.Scale']}%</div>
+   <div class="keygrid">${[1,2,3,4,5,6,7,8,9].map(n=>key(n)).join('')}${key('del','Delete')}${key('0')}${key('ok','Set','p-button--positive')}</div>`));
+  sheetKey=k=>{if(k==='Close')return closeSheet();
+    if(k==='ok'){if(!t)return closeSheet();if(+t<1||+t>100){$('#echo').textContent='Enter 1 to 100';t='';return}set('Display.Scale',+t);return closeSheet()}
+    t=k==='del'?t.slice(0,-1):(t+k).slice(0,3);$('#echo').textContent=t?t+'%':''}}
+// Asks before anything that interrupts people
+function areYouSure(a){
+  openSheet('sure',dialog('sure','Are you sure?',`<p>${a.does}</p><div class="choices">${key('Close','Cancel')}${key('ok',a.name,'go')}</div>`));
+  $('#sheet .choices button').focus({preventScroll:true});
+  sheetKey=k=>{closeSheet();if(k==='ok')a.run()}}
+function keyboard(){let t='',shift=false;
+  pulse('Meet.Keyboard');
+  const row=s=>`<div class="keyrow">${[...s].map(c=>key(c)).join('')}</div>`;
+  openSheet('keys',dialog('keys','Keyboard',`<div class="echo" id="echo"></div>${row('1234567890')}${row('qwertyuiop')}${row('asdfghjkl-')}
+   <div class="keyrow">${key('Shift','Shift','w')}${[...'zxcvbnm'].map(c=>key(c)).join('')}${key('Backspace','Delete','w')}</div>
+   <div class="keyrow">${key('@')}${key('Space','Space','sp')}${key('.')}${key('Enter','Enter','w p-button--positive')}</div>`));
+  const caps=()=>$$('#sheet [data-key]').forEach(b=>{if(/^[a-z]$/.test(b.dataset.key))b.textContent=shift?b.dataset.key.toUpperCase():b.dataset.key;if(b.dataset.key==='Shift')b.setAttribute('aria-pressed',shift)});
+  sheetKey=k=>{if(k==='Close')return closeSheet();if(k==='Shift'){shift=!shift;return caps()}
+    const out=shift&&k.length===1?k.toUpperCase():k;send('Meet.Key',out);
+    t=k==='Backspace'?t.slice(0,-1):k==='Enter'?'':t+(k==='Space'?' ':out);$('#echo').textContent=t.slice(-40);if(shift){shift=false;caps()}}}
+
+/* ---------- Pages ---------- */
+const PAGES=['display','dsm','camera','lighting','audio','meet','system'];
+let page;
+/* ---------- Mic level meters ----------
+   The processor sends Audio.<channel>.Meter in dB, from -60 to 0, measured after the fader but before the mute:
+   the fader moves the meter, and a muted mic still shows it is picking up sound.
+   Until it does, Mics 1-4 are simulated: someone talks for a while, then stops, and the fader's gain is added. */
+// Fader position to gain: 75 is unity (0 dB), the top is +5 dB, the bottom is off.
+const faderDb=v=>v<=0?-Infinity:40*Math.log10(v/75);
+const heard={},MIC={},dbToPos=d=>Math.max(0,Math.min(100,(d+60)/60*100));
+METERED.forEach((id,i)=>MIC[id]={talk:false,until:0,show:-60,peak:-60,held:0,busy:[.6,.35,.25,.15][i],sim:SIMULATED.includes(id)});
+function simLevel(m,t){if(t>m.until){m.talk=Math.random()<m.busy;m.until=t+(m.talk?2000+Math.random()*6000:1000+Math.random()*5000)}
+  if(!m.talk)return -54+Math.random()*4;
+  const s=t/1000,syllable=Math.max(0,Math.sin(s*6.3+m.busy*9))*Math.max(0,Math.sin(s*2.1+m.busy*4)+.35);
+  return -34+20*syllable+Math.random()*6+(Math.random()<.01?8:0)}
+let meterAt=0;
+function meterFrame(t){const dt=Math.min(.1,(t-(meterAt||t))/1000);meterAt=t;
+  METERED.forEach(id=>{const m=MIC[id],n=`Audio.${id}.Meter`,d=t-(heard[n]||-1e9)<1500?S[n]:m.sim?Math.max(-60,simLevel(m,t)+faderDb(S[`Audio.${id}.Level`])):-60; // only the first four mics are simulated; the rest sit at the bottom until the processor sends a level
+    m.show=d>m.show?d:Math.max(d,m.show-30*dt); // rises at once, falls at 30 dB a second
+    if(m.show>=m.peak){m.peak=m.show;m.held=t}else if(t-m.held>1500)m.peak=Math.max(m.show,m.peak-20*dt);
+    const e=$(`[data-meter=${id}]`);e.style.setProperty('--m',dbToPos(m.show).toFixed(1));e.style.setProperty('--p',dbToPos(m.peak).toFixed(1));
+    const pk=$(`[data-peak=${id}]`);if(pk){const v=m.peak<=-59.5?'−∞':'−'+Math.abs(Math.round(m.peak));if(pk.textContent!==v)pk.textContent=v;pk.closest('.peak').classList.toggle('hot',m.peak>-6)}})}
+function show(){const p=PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'display';if(p===page)return;page=p;releaseAll();drag=null;closeSheet();
+  PAGES.forEach(x=>{$('#'+x).hidden=x!==p;$$(`[data-page=${x}]`).forEach(a=>a.getAttribute('role')==='tab'?a.setAttribute('aria-selected',x===p):x===p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))});$('main').scrollTop=0}
+/* ---------- Simulated camera view ----------
+   Stands in for the real feeds. To use a real one, put a video element in .feed in place of the canvas. Browsers can't play NDI directly. */
+const roomSim=window.RoomSim&&RoomSim($('#feed'));if(!roomSim)$('#feednote').textContent='This device can’t show the simulation';
+const svgUrl={},svgOf=n=>svgUrl[n]??='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" width="640" height="360">${PIC[n]||''}</svg>`);
+// The call as Google Meet sends it out. This will be the NDI feed (turned into something a browser can play); for now it is the placeholder picture.
+$('#meetfeed img').src=svgOf('Google Meet');
+const L=id=>S['Lighting.'+id]/100;
+function roomNow(){const bg=S['Display.Background'],now=LOOPS[bg]?LOOPS[bg][Math.floor(Date.now()/6000)%4]:bg,n=+now.slice(2);
+  return {light:{left:L('LeftSpot'),center:L('CenterSpot'),right:L('RightSpot'),front:L('FrontWash'),side:L('SideWash'),house:L('HouseLights')},
+    wall:{background:n>=1&&n<=11?`backgrounds/bg-${String(n).padStart(2,'0')}.jpg`:null,
+      sources:boxes('Display').map((s,i)=>({s,name:S[`Display.Source${i+1}.Input`]})).filter(v=>v.s&&v.name!=='None').map(({s,name})=>({src:svgOf(name),x:s.x,y:s.y,w:s.w,h:s.h}))}}}
+
+/* Lighting page: the same room from above, without its ceiling. Each light's name sits where it lands. */
+const lightSim=window.RoomSim&&RoomSim($('#lxroom'));
+// Where the Lighting view looks from. Only this panel's view changes; nothing is sent. Overhead leaves out the ceiling and the people.
+const VIEWS={Overhead:{cam:{n:0,x:0,y:14.2,z:16.3,yaw:0,tilt:-45.2,width:34.4,near:2},fromAbove:true},
+  Audience:{cam:{n:0,x:0,y:1.2,z:7.3,yaw:0,tilt:4,width:64}},
+  'Cam 5':{cam:{n:0,x:-2.1,y:2.02,z:6.3,yaw:14,tilt:-6,width:fov(0)}}, // camera 5, on the rear track, left, at its widest (28 mm)
+  Presenter:{cam:{n:0,x:-1.5,y:1.62,z:1.35,yaw:180,tilt:-2,width:72}}};
+let lightView='Overhead';
+$('#lxviews').innerHTML=Object.keys(VIEWS).map(v=>`<button data-view="${v}" aria-pressed="${v===lightView}">${fico({Overhead:'overhead',Audience:'audience','Cam 5':'cam',Presenter:'presenter'}[v])}<span class="lbl">${v}</span></button>`).join('');
+$('#lxviews').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;lightView=b.dataset.view;$$('#lxviews button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+// A soft glow behind each fitting of the fader in use
+if(lightSim)$('#lxview').insertAdjacentHTML('beforeend',lightSim.fittings.map(([g])=>`<span data-g="${g}" aria-hidden="true"></span>`).join(''));
+if(!lightSim)$('#lxview').hidden=true;
+// The views are framed for 8:5. A wider picture keeps the same height of room and shows more at the sides, so nothing is cut off.
+function lightFrame(){const now=roomNow();now.light.pick=lightPick;const v=VIEWS[lightView],c=$('#lxroom'),a=c.clientWidth/(c.clientHeight||1),
+    cam=a>1.6?{...v.cam,width:2*Math.atan(Math.tan(v.cam.width*Math.PI/360)*a/1.6)*180/Math.PI}:v.cam;
+  lightSim({cams:[cam],on:0,fromAbove:!!v.fromAbove,...now});
+  $$('.lxview span').forEach((e,i)=>{const at=lightSim.where(lightSim.fittings[i][1]);e.classList.toggle('picked',!!at&&+e.dataset.g===lightPick);if(at){e.style.left=at[0].toFixed(2)+'%';e.style.top=at[1].toFixed(2)+'%'}})}
+
+/* Auto tracking, simulated: a tracking camera turns to keep the presenter (at the lectern) framed. Zoom stays the operator's. */
+const PRESENTER=[-1.5,1.5,1.1],camAt=c=>[(camX(c)-380)/100,c.high,(c.y-50)/100];
+setInterval(()=>{let moved=false;CAMERAS.forEach(c=>{const p=`Camera.${c.n}.`;if(!S[p+'Tracking']||homing[c.n])return;
+  const [x,y,z]=camAt(c),dx=PRESENTER[0]-x,dz=PRESENTER[2]-z,deg=180/Math.PI,wrap=a=>((a+540)%360)-180;
+  const pan=Math.max(-170,Math.min(170,wrap(Math.atan2(dx,-dz)*deg-c.face))),tilt=Math.max(-30,Math.min(90,Math.atan2(PRESENTER[1]-y,Math.hypot(dx,dz))*deg-c.aim));
+  [['Pan',pan],['Tilt',tilt]].forEach(([k,to])=>{const d=to-S[p+k];if(Math.abs(d)>.05){S[p+k]+=d*.35;moved=true}})});
+  if(moved)paint()},100);
+const easing={};let easedCam=null;
+function feedFrame(){
+  const on=S['Camera.Select'],snap=easedCam!==on;easedCam=on;
+  const ease=k=>{const to=S[k],from=easing[k]??to;return easing[k]=snap||Math.abs(to-from)<.02?to:from+(to-from)*.25};
+  const cams=CAMERAS.map(c=>{const p=`Camera.${c.n}.`,track=c.track==null?null:ease(p+'Track');
+    return {n:c.n,x:((track==null?c.x:TRACK.from+(TRACK.to-TRACK.from)*track/100)-380)/100,y:c.high,z:(c.y-50)/100,yaw:c.face+ease(p+'Pan'),tilt:Math.max(-89,Math.min(89,c.aim+ease(p+'Tilt'))),width:fov(ease(p+'Zoom'))}});
+  roomSim({cams,on,...roomNow()});
+  const p=`Camera.${on}.`,blur=Math.abs(ease(p+'Focus')-50)*.14,lift=2**(ease(p+'Iris')/3);
+  // White balance set warmer than the light (higher kelvin) turns the picture orange; cooler turns it blue
+  const cam=CAMERAS.find(c=>c.n===on),kel=KAUTO+ease(p+'WhiteBalance')*(cam&&cam.model==='FR7'?100:150),rg=(kel/KAUTO)**.55,bg=(KAUTO/kel)**.55;
+  const wm=`${rg.toFixed(3)} 0 0 0 0 0 1 0 0 0 0 0 ${bg.toFixed(3)} 0 0 0 0 0 1 0`;if($('#wbm').getAttribute('values')!==wm)$('#wbm').setAttribute('values',wm);
+  const f=`url(#wbf) blur(${blur.toFixed(2)}px) brightness(${lift.toFixed(3)})`;if($('#feed').style.filter!==f)$('#feed').style.filter=f;
+  const r=$('#reticle'),top=S[p+'Tracking']&&roomSim.where([PRESENTER[0],1.86,PRESENTER[2]]),low=top&&roomSim.where([PRESENTER[0],1.02,PRESENTER[2]]);
+  r.hidden=!(top&&low);if(top&&low){const h=low[1]-top[1];Object.assign(r.style,{left:(top[0]-h*.32*9/16).toFixed(2)+'%',top:top[1].toFixed(2)+'%',width:(h*.64*9/16).toFixed(2)+'%',height:h.toFixed(2)+'%'})}
+}
+/* ---------- Lock screen ----------
+   Slow camera moves around the rooms, with a keypad. The panel is locked when the page loads, and locks by itself after LOCK_AFTER minutes without a touch.
+   The code is checked here on the panel. To change it, change LOCK_CODE (four digits). */
+const LOCK_CODE='1234',LOCK_AFTER=10;
+let panelLocked=true,lockEntry='',lockBusy=false,lockT0=performance.now();
+const lockSim=window.RoomSim&&RoomSim($('#lockroom'));
+$('#lockkeys').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-lockkey="${n}">${n}</button>`).join('')+'<button data-lockkey="clear" aria-label="Clear">Clear</button><button data-lockkey="0">0</button><button data-lockkey="del" aria-label="Delete">'+ico('left')+'</button>';
+function lockDots(){$$('#lockdots i').forEach((d,i)=>d.classList.toggle('on',i<lockEntry.length))}
+function showLock(){$('#lockscreen').hidden=!panelLocked;$('.l-application').inert=panelLocked;$('#sheet').inert=panelLocked;
+  lockEntry='';lockDots();$('#lockmsg').textContent='Enter the code to unlock';$('#lockmsg').classList.remove('bad');
+  if(panelLocked){closeSheet();releaseAll();drag=null;$('#lockkeys button').focus({preventScroll:true})}}
+// Unlocking: the lock screen fades away over the panel, which is usable again as soon as the fade starts
+let lockLeaving=false;
+function unlockFade(){const ls=$('#lockscreen');lockLeaving=lockBusy=true;$('.l-application').inert=false;$('#sheet').inert=false;ls.classList.add('leaving');
+  setTimeout(()=>{ls.classList.remove('leaving');lockLeaving=lockBusy=false;showLock()},matchMedia('(prefers-reduced-motion: reduce)').matches?0:600)}
+function lockPanel(){panelLocked=true;send('System.Locked',true);lockT0=performance.now();showLock()}
+function lockKey(k){if(lockBusy)return;
+  if(k==='clear')lockEntry='';else if(k==='del')lockEntry=lockEntry.slice(0,-1);else if(lockEntry.length<4)lockEntry+=k;
+  lockDots();if(lockEntry.length<4)return;
+  if(lockEntry===LOCK_CODE){panelLocked=false;lastTouch=Date.now();send('System.Locked',false);unlockFade();return}
+  lockBusy=true;$('#lockmsg').textContent='Wrong code. Try again';$('#lockmsg').classList.add('bad');$('#lockpad').classList.add('shake');
+  setTimeout(()=>{$('#lockpad').classList.remove('shake');lockEntry='';lockDots();lockBusy=false},600)}
+$('#lockkeys').addEventListener('click',e=>{const b=e.target.closest('[data-lockkey]');if(b)lockKey(b.dataset.lockkey)});
+// While panelLocked, the keyboard types the code and nothing else
+addEventListener('keydown',e=>{if(!panelLocked)return;e.stopImmediatePropagation();
+  if(/^[0-9]$/.test(e.key))lockKey(e.key);else if(e.key==='Backspace')lockKey('del');else if(e.key==='Escape')lockKey('clear');else return;e.preventDefault()},true);
+// Locks after LOCK_AFTER minutes with no touch, mouse or key. If the device slept through that time, the touch that wakes it only locks the panel
+let lastTouch=Date.now();
+const lockIfIdle=()=>!panelLocked&&Date.now()-lastTouch>=LOCK_AFTER*60000&&(lockPanel(),true);
+['pointerdown','pointermove','wheel','keydown'].forEach(type=>addEventListener(type,e=>{if(lockIfIdle()){e.stopImmediatePropagation();if(e.cancelable)e.preventDefault()}lastTouch=Date.now()},{capture:true,passive:false}));
+setInterval(lockIfIdle,5000);addEventListener('visibilitychange',lockIfIdle);
+// Scenes, each a slow camera move, faded one into the next. p runs from 0 to 1 through a scene.
+// Indoor shots are framed like the camera simulator: x across the room (0 = middle), y height, z out from the LED wall, in metres.
+// yaw 0 faces the wall, and turning positive looks towards the right. width is the lens's horizontal angle.
+const lerp=(a,b,p)=>a+(b-a)*p,LOCK_SCENE=16,LOCK_FADE=1.2;
+// Scenes marked office are of the office model (office.js), where x and z are measured from the white column in the lounge.
+const LOCK_SCENES=[
+  // The lounge, gliding in from the corner by the passage, round the table and the column
+  p=>({office:true,x:lerp(4.1,3.2,p),y:lerp(1.75,1.5,p),z:lerp(2.45,1.95,p),yaw:lerp(-66,-52,p),tilt:lerp(-5,-3,p),width:78}),
+  // The focus pods, walking in towards the bonsai
+  p=>({office:true,x:11.935,y:lerp(1.3,1.2,p),z:lerp(6.2,-2.6,p),yaw:0,tilt:lerp(1,-.5,p),width:lerp(50,44,p)}),
+  // From the back of the room, moving slowly down the aisle towards the wall
+  p=>({x:lerp(.4,0,p),y:lerp(1.9,1.6,p),z:lerp(8.6,6.2,p),yaw:lerp(-3,0,p),tilt:lerp(-6,-3,p),width:62}),
+  // The lounge from among the benches, looking over them to the column and the petals on the far wall
+  p=>({office:true,x:lerp(-.7,.55,p),y:lerp(1.15,1.4,p),z:lerp(-6.15,-5.5,p),yaw:lerp(175,184,p),tilt:-2,width:80}),
+  // From the left wall, looking across the room as the view turns from the wall to the seats
+  p=>({x:-3.1,y:1.7,z:1.9,yaw:lerp(55,120,p),tilt:-8,width:70}),
+  // The bonsai, close, moving slowly round it
+  p=>{const a=lerp(-20,17,p)*Math.PI/180,r=lerp(3.05,2.7,p);return {office:true,x:11.95+Math.sin(a)*r,y:lerp(1.12,1.2,p),z:-9.58+Math.cos(a)*r,yaw:-a*180/Math.PI,tilt:lerp(-2,-3.5,p),width:37}},
+  // The presenter's view: the seats from beside the lectern, turning slowly
+  p=>({x:-1.2,y:1.65,z:1.2,yaw:lerp(165,200,p),tilt:-3,width:72}),
+  // Low among the seats, rising to look over them at the wall
+  p=>({x:lerp(1.4,.8,p),y:lerp(1,2.6,p),z:6.6,yaw:-6,tilt:lerp(4,-10,p),width:64})];
+const ease=p=>p*p*(3-2*p);
+let officeSim; // made the first time the panel locks; null if this device can't draw it, and then its scenes are left out
+function lockFrame(t=performance.now()){const room=$('#lockroom'),office=$('#lockoffice'),a=room.clientWidth/(room.clientHeight||1),s=Math.max(0,(t-lockT0)/1000)||0; // the loop's first call has no time
+  if(officeSim===undefined&&window.OFFICE_LIGHT)try{officeSim=Office.sim(office,OFFICE_LIGHT)}catch(e){console.error(e);officeSim=null}
+  const into=s%LOCK_SCENE,p=matchMedia('(prefers-reduced-motion: reduce)').matches?.5:ease(into/LOCK_SCENE),
+    scenes=officeSim?LOCK_SCENES:LOCK_SCENES.filter(f=>!f(0).office),v=scenes[Math.floor(s/LOCK_SCENE)%scenes.length](p),
+    width=2*Math.atan(Math.tan(v.width*Math.PI/360)*Math.max(a,.55)/(a>1.6?1.6:a<1.3?1.3:a))*180/Math.PI, // wider screens see more at the sides; tall ones keep the height and lose the sides
+    c=v.office?office:room;
+  room.style.visibility=v.office?'hidden':'';office.style.visibility=v.office?'':'hidden';
+  c.style.opacity=Math.min(1,into/LOCK_FADE,(LOCK_SCENE-into)/LOCK_FADE).toFixed(3); // through black between scenes
+  if(v.office)officeSim({...v,width});
+  else lockSim({cams:[{n:0,x:v.x,y:v.y,z:v.z,yaw:v.yaw,tilt:v.tilt,width}],on:0,...roomNow()})}
+if(!lockSim)$('#lockroom').hidden=true;
+lockPanel();
+(function loop(t){if(panelLocked||lockLeaving){if(lockSim)lockFrame(t);if(panelLocked)return requestAnimationFrame(loop)}if(roomSim&&page==='camera'&&CAMERAS.some(c=>c.n===S['Camera.Select']))feedFrame();if(lightSim&&page==='lighting')lightFrame();if(page==='audio')meterFrame(performance.now());else meterAt=0;requestAnimationFrame(loop)})();
+
+addEventListener('hashchange',show);
+/* Words that don't fit give way to icons, a whole group at a time so it stays consistent. The words stay for screen readers.
+   data-fit="n" asks for n px of room to spare around each word (the phone tabs need a gap between them). */
+// data-fit-mode="wrap": the words may wrap, but a single word must still fit its button
+function fitGroup(el){el.classList.remove('tight');const slack=(+el.dataset.fit||0)+3;
+  if(el.dataset.fitMode==='wrap')return el.classList.toggle('tight',[...el.querySelectorAll('button')].some(b=>b.offsetParent&&b.scrollWidth>b.clientWidth+1));
+  el.classList.toggle('tight',[...el.querySelectorAll('.lbl')].some(l=>{const p=l.parentElement,cs=getComputedStyle(p),w=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    return p.offsetParent&&l.getBoundingClientRect().width+slack>w+.5}))}
+// A tag on the picture keeps just its number when its name would run past the edge of the source
+function fitTag(src){const b=src.children[1];if(!b)return;b.classList.remove('tight');b.classList.toggle('tight',src.clientWidth>0&&b.offsetWidth>src.clientWidth)}
+$('.p-tabs__list').dataset.fit='4';$('#lxviews').dataset.fit='';$('#desk').dataset.fit='';$('#camgrid').dataset.fit='';$('#movebar').dataset.fit='';
+[...$$('#display .inputs'),...$$('.layouts')].forEach(el=>{el.dataset.fit='';el.dataset.fitMode='wrap'});
+const fitter=new ResizeObserver(es=>es.forEach(({target:t})=>t.matches('.src')?fitTag(t):fitGroup(t)));
+const fitAll=()=>{$$('[data-fit]').forEach(el=>{fitter.observe(el);fitGroup(el)});$$('.src').forEach(s=>{fitter.observe(s);fitTag(s)})};
+fitAll();document.fonts.ready.then(fitAll);
+// Pages that were hidden, and sources that finish sliding or resizing, are measured again
+const refit=()=>{$$('[data-fit]').forEach(fitGroup);$$('.src').forEach(fitTag)};
+// Timers as well as the resize observer, which a hidden or backgrounded page stops calling
+let refitT;const refitSoon=()=>{clearTimeout(refitT);refit();refitT=setTimeout(refit,350)};
+addEventListener('hashchange',()=>setTimeout(refitSoon));addEventListener('resize',refitSoon);
+document.addEventListener('transitionend',e=>{if(e.target.matches&&e.target.matches('.src'))fitTag(e.target)});
+$$('[data-page]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();location.hash=a.getAttribute('href');show()}));
+
+/* Crestron feedback: follow every named signal once CrComLib is present. */
+if(window.CrComLib)Object.keys(S).forEach(n=>CrComLib.subscribeState(type(S[n]),n,v=>receive(n,v)));
+paint();show();sent=allGeometry();
+}
+</script>
+</body>
+</html>
